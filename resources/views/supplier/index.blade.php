@@ -27,6 +27,13 @@
     </div>
     @endif
 
+    <form method="GET" action="{{ route('supplier.index') }}" class="mb-4 flex flex-wrap justify-end items-center gap-2" data-live-search>
+        <input type="text" name="search" value="{{ $search }}"
+               placeholder="Search supplier name, contact, email..." class="form-input max-w-sm">
+        <button type="submit" class="btn btn-primary">Search</button>
+        @if($search)<a href="{{ route('supplier.index') }}" class="btn btn-secondary">Clear</a>@endif
+    </form>
+
     <div class="table-container">
         <div class="overflow-x-auto">
             <table class="table">
@@ -37,6 +44,7 @@
                         <th class="table-header-cell">Division</th>
                         <th class="table-header-cell">Contact Person</th>
                         <th class="table-header-cell">Phone Number</th>
+                        <th class="table-header-cell">Email</th>
                         <th class="table-header-cell">Address</th>
                         <th class="table-header-cell">Actions</th>
                     </tr>
@@ -49,11 +57,12 @@
                         <td class="table-cell-muted">{{ $item->divisi ?? '-' }}</td>
                         <td class="table-cell-muted">{{ $item->kontak ?? '-' }}</td>
                         <td class="table-cell-muted">{{ $item->no_telp ?? '-' }}</td>
+                        <td class="table-cell-muted">{{ $item->email ?? '-' }}</td>
                         <td class="table-cell-muted">{{ $item->alamat ?? '-' }}</td>
                         <td class="table-cell">
                             @if(auth()->user()->role === 'admin')
                             <div class="action-buttons">
-                                <button onclick="openEditSupplierModal({{ json_encode($item->id_supplier) }}, {{ json_encode($item->nama_supplier) }}, {{ json_encode($item->divisi) }}, {{ json_encode($item->kontak) }}, {{ json_encode($item->no_telp) }}, {{ json_encode($item->alamat) }})" class="btn btn-sm btn-primary">Edit</button>
+                                <button onclick="openEditSupplierModal({{ json_encode($item->id_supplier) }}, {{ json_encode($item->nama_supplier) }}, {{ json_encode($item->divisi) }}, {{ json_encode($item->kontak) }}, {{ json_encode($item->no_telp) }}, {{ json_encode($item->email) }}, {{ json_encode($item->alamat) }})" class="btn btn-sm btn-primary">Edit</button>
                                 <form action="{{ route('supplier.destroy', $item->id_supplier) }}" method="POST" class="contents" onsubmit="return confirm('Are you sure?')">
                                     @csrf
                                     <input type="hidden" name="_method" value="DELETE">

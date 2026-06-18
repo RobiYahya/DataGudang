@@ -10,13 +10,15 @@ use Illuminate\Http\Request;
 
 class BarangController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $barang   = Barang::with(['kategori', 'supplier'])->paginate(10);
-        // BUG-009 Fix: Hanya ambil kolom yang dibutuhkan untuk dropdown modal
+        $search = $request->input('search', '');
+        $barang = Barang::with(['kategori', 'supplier'])
+            ->when($search, fn($q) => $q->where('nama_barang', 'like', "%{$search}%"))
+            ->paginate(10)->withQueryString();
         $kategori = Kategori::select('id_kategori', 'nama_kategori')->get();
         $supplier = Supplier::select('id_supplier', 'nama_supplier')->get();
-        return view('barang.index', compact('barang', 'kategori', 'supplier'));
+        return view('barang.index', compact('barang', 'kategori', 'supplier', 'search'));
     }
 
     public function store(Request $request)
@@ -34,7 +36,7 @@ class BarangController extends Controller
             'nama_barang', 'id_kategori', 'id_supplier', 'stok', 'min_stok', 'harga'
         ]));
 
-        ActivityLog::log('create', 'Added item: ' . $barang->nama_barang, $barang->id_kategori, $barang->nama_barang);
+        ActivityLog::log('create', 'Added item: ' . $barang->nama_barang, $barang->id_kategori, $barang->formatted_id);
 
         return redirect()->route('barang.index')->with('success', 'Item added successfully');
     }
@@ -53,7 +55,7 @@ class BarangController extends Controller
             'nama_barang', 'id_kategori', 'id_supplier', 'min_stok', 'harga'
         ]));
 
-        ActivityLog::log('update', 'Updated item: ' . $barang->nama_barang, $barang->id_kategori, $barang->nama_barang);
+        ActivityLog::log('update', 'Updated item: ' . $barang->nama_barang, $barang->id_kategori, $barang->formatted_id);
 
         return redirect()->route('barang.index')->with('success', 'Item updated successfully');
     }
@@ -62,9 +64,10 @@ class BarangController extends Controller
     {
         $idKategori = $barang->id_kategori;
         $namaBarang = $barang->nama_barang;
+        $formattedId = $barang->formatted_id;
         $barang->delete();
 
-        ActivityLog::log('delete', 'Deleted item: ' . $namaBarang, $idKategori, $namaBarang);
+        ActivityLog::log('delete', 'Deleted item: ' . $namaBarang, $idKategori, $formattedId);
 
         return redirect()->route('barang.index')->with('success', 'Item deleted successfully');
     }

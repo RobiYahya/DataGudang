@@ -10,17 +10,13 @@ class Supplier extends Model
     protected $primaryKey = 'id_supplier';
 
     // id_divisi dihapus — tabel divisi tidak ada di ERD & database
-    protected $fillable = ['nama_supplier', 'divisi', 'kontak', 'no_telp', 'alamat'];
+    protected $fillable = ['nama_supplier', 'divisi', 'kontak', 'no_telp', 'email', 'alamat'];
 
     protected $appends = ['formatted_id'];
 
     public function getFormattedIdAttribute()
     {
-        $prefix = strtolower(substr(preg_replace('/[^a-zA-Z]/', '', $this->nama_supplier), 0, 3));
-        if (strlen($prefix) < 3) {
-            $prefix = str_pad($prefix, 3, 'x');
-        }
-        return $prefix . str_pad($this->id_supplier, 4, '0', STR_PAD_LEFT);
+        return 'sup' . str_pad($this->id_supplier, 3, '0', STR_PAD_LEFT);
     }
 
     public function barang()

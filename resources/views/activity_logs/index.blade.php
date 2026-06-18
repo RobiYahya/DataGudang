@@ -10,6 +10,14 @@
         </div>
     </div>
 
+    <form method="GET" action="{{ route('activity_logs.index') }}" class="mb-4 flex flex-wrap justify-end items-center gap-2" data-live-search>
+        <input type="text" name="search" value="{{ $search }}"
+               placeholder="Search action, item ID, description..." class="form-input w-52">
+        <input type="date" name="tanggal" value="{{ $tanggal ?? '' }}" class="form-input w-40" title="Filter by date">
+        <button type="submit" class="btn btn-primary">Search</button>
+        @if($search || ($tanggal ?? ''))<a href="{{ route('activity_logs.index') }}" class="btn btn-secondary">Clear</a>@endif
+    </form>
+
     <div class="table-container">
         <div class="overflow-x-auto">
             <table class="table">
@@ -18,7 +26,7 @@
                         <th class="table-header-cell">Time</th>
                         <th class="table-header-cell">User</th>
                         <th class="table-header-cell">Action</th>
-                        <th class="table-header-cell">Item Name</th>
+                        <th class="table-header-cell">Item ID</th>
                         <th class="table-header-cell">Category ID</th>
                         <th class="table-header-cell">Description</th>
                     </tr>
@@ -27,7 +35,7 @@
                     @forelse($activityLogs as $log)
                     <tr class="table-body-row">
                         <td class="table-cell">{{ $log->tanggal ? \Carbon\Carbon::parse($log->tanggal)->format('d/m/Y H:i') : '-' }}</td>
-                        <td class="table-cell">{{ $log->causer_name ?? $log->user?->nama ?? 'Unknown' }}</td>
+                        <td class="table-cell">{{ $log->user?->nama ?? 'Unknown' }}</td>
                         <td class="table-cell">
                             @if($log->aksi === 'create')
                                 <span class="badge badge-green">Add</span>
@@ -43,7 +51,7 @@
                                 <span class="badge badge-secondary">{{ ucfirst($log->aksi) }}</span>
                             @endif
                         </td>
-                        <td class="table-cell">{{ $log->nama_barang ?? '-' }}</td>
+                        <td class="table-cell-mono">{{ $log->item_id ?? '-' }}</td>
                         <td class="table-cell">{{ $log->kategori ? $log->kategori->formatted_id : ($log->id_kategori ?? '-') }}</td>
                         <td class="table-cell">{{ $log->deskripsi }}</td>
                     </tr>
@@ -62,4 +70,3 @@
         {{ $activityLogs->links() }}
     </div>
 @endsection
-    

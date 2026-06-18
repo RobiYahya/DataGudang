@@ -8,10 +8,14 @@ use Illuminate\Http\Request;
 
 class SupplierController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $supplier = Supplier::paginate(10);
-        return view('supplier.index', compact('supplier'));
+        $search = $request->input('search', '');
+        $supplier = Supplier::when($search, fn($q) => $q->where('nama_supplier', 'like', "%{$search}%")
+                                                         ->orWhere('kontak', 'like', "%{$search}%")
+                                                         ->orWhere('email', 'like', "%{$search}%"))
+            ->paginate(10)->withQueryString();
+        return view('supplier.index', compact('supplier', 'search'));
     }
 
     public function store(Request $request)
@@ -21,6 +25,7 @@ class SupplierController extends Controller
             'divisi'        => 'nullable|string|max:50',
             'kontak'        => 'nullable|string|max:50',
             'no_telp'       => 'required|digits_between:10,13',
+            'email'         => 'nullable|email|max:50',
             'alamat'        => 'nullable|string|max:250',
         ], [
             'no_telp.required'       => 'Nomor telepon wajib diisi.',
@@ -32,6 +37,7 @@ class SupplierController extends Controller
             'divisi'        => $request->divisi,
             'kontak'        => $request->kontak,
             'no_telp'       => $request->no_telp,
+            'email'         => $request->email,
             'alamat'        => $request->alamat,
         ]);
 
@@ -47,6 +53,7 @@ class SupplierController extends Controller
             'divisi'        => 'nullable|string|max:50',
             'kontak'        => 'nullable|string|max:50',
             'no_telp'       => 'required|digits_between:10,13',
+            'email'         => 'nullable|email|max:50',
             'alamat'        => 'nullable|string|max:250',
         ], [
             'no_telp.required'       => 'Nomor telepon wajib diisi.',
@@ -58,6 +65,7 @@ class SupplierController extends Controller
             'divisi'        => $request->divisi,
             'kontak'        => $request->kontak,
             'no_telp'       => $request->no_telp,
+            'email'         => $request->email,
             'alamat'        => $request->alamat,
         ]);
 

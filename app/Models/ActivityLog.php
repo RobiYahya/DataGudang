@@ -15,10 +15,9 @@ class ActivityLog extends Model
 
     protected $fillable = [
         'id_user',
-        'causer_name',
         'aksi',
         'id_kategori',
-        'nama_barang',
+        'item_id',
         'deskripsi',
     ];
 
@@ -40,14 +39,13 @@ class ActivityLog extends Model
         string $aksi,
         string $deskripsi,
         ?int $idKategori = null,
-        ?string $namaBarang = null
+        ?string $itemId = null
     ): void {
         static::create([
             'id_user'     => auth()->id(),
-            'causer_name' => auth()->user()?->nama,
             'aksi'        => $aksi,
             'id_kategori' => $idKategori,
-            'nama_barang' => $namaBarang,
+            'item_id'     => $itemId,
             'deskripsi'   => $deskripsi,
         ]);
     }

@@ -55,6 +55,13 @@
     </div>
     @endif
 
+    <form method="GET" action="{{ route('kategori.index') }}" class="mb-4 flex flex-wrap justify-end items-center gap-2" data-live-search>
+        <input type="text" name="search" value="{{ $search }}"
+               placeholder="Search category name..." class="form-input max-w-sm">
+        <button type="submit" class="btn btn-primary">Search</button>
+        @if($search)<a href="{{ route('kategori.index') }}" class="btn btn-secondary">Clear</a>@endif
+    </form>
+
     <div class="table-container">
         <div class="overflow-x-auto">
             <table class="table">

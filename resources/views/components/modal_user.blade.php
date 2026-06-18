@@ -28,13 +28,6 @@
                         @enderror
                     </div>
                     <div class="form-group">
-                        <label for="id_pegawai" class="form-label">Employee ID</label>
-                        <input type="text" name="id_pegawai" id="id_pegawai" class="form-input" placeholder="Enter employee ID" required>
-                        @error('id_pegawai')
-                        <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
-                        @enderror
-                    </div>
-                    <div class="form-group">
                         <label for="role" class="form-label">Role</label>
                         <select name="role" id="role" class="form-input" required>
                             <option value="">Select Role</option>

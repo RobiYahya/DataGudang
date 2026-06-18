@@ -89,6 +89,58 @@
                 e.target.style.display = 'none';
             }
         });
+        // ── Live Search AJAX: support search + date filter, no page reload ──
+        (function () {
+            var debounceTimer;
+
+            document.addEventListener('DOMContentLoaded', function () {
+                var form = document.querySelector('form[data-live-search]');
+                if (!form) return;
+
+                var inputs = form.querySelectorAll('input, select');
+                var btn = form.querySelector('button[type="submit"]');
+                if (btn) btn.style.display = 'none';
+
+                function doSearch() {
+                    clearTimeout(debounceTimer);
+                    debounceTimer = setTimeout(function () {
+                        var url = new URL(form.action || window.location.href);
+                        // Bersihkan semua param lama, bangun dari FormData
+                        url.search = '';
+                        new FormData(form).forEach(function (val, key) {
+                            if (val.trim() !== '') url.searchParams.set(key, val.trim());
+                        });
+                        url.searchParams.delete('page');
+
+                        // Loading indicator
+                        inputs.forEach(function (i) { i.style.opacity = '0.5'; });
+
+                        fetch(url.toString())
+                            .then(function (r) { return r.text(); })
+                            .then(function (html) {
+                                var doc = new DOMParser().parseFromString(html, 'text/html');
+                                var newTable = doc.querySelector('.table-container');
+                                var curTable = document.querySelector('.table-container');
+                                if (newTable && curTable) curTable.innerHTML = newTable.innerHTML;
+                                var newNav = doc.querySelector('nav[role="navigation"]');
+                                var curNav = document.querySelector('nav[role="navigation"]');
+                                if (newNav && curNav) curNav.outerHTML = newNav.outerHTML;
+                                else if (curNav && !newNav) curNav.innerHTML = '';
+                                history.replaceState(null, '', url.toString());
+                            })
+                            .catch(function () {})
+                            .finally(function () {
+                                inputs.forEach(function (i) { i.style.opacity = '1'; });
+                            });
+                    }, 400);
+                }
+
+                inputs.forEach(function (inp) {
+                    inp.addEventListener('input', doSearch);
+                    inp.addEventListener('change', doSearch); // untuk date picker
+                });
+            });
+        })();
     </script>
 </body>
 </html>

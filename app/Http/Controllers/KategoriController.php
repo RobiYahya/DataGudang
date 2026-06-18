@@ -8,10 +8,12 @@ use Illuminate\Http\Request;
 
 class KategoriController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $kategori = Kategori::paginate(10);
-        return view('kategori.index', compact('kategori'));
+        $search = $request->input('search', '');
+        $kategori = Kategori::when($search, fn($q) => $q->where('nama_kategori', 'like', "%{$search}%"))
+            ->paginate(10)->withQueryString();
+        return view('kategori.index', compact('kategori', 'search'));
     }
 
     public function store(Request $request)

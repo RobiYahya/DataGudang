@@ -39,6 +39,13 @@
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                         @enderror
                     </div>
+                    <div class="form-group">
+                        <label for="edit_email_supplier" class="form-label">Email</label>
+                        <input type="email" name="email" id="edit_email_supplier" class="form-input" placeholder="Enter supplier email">
+                        @error('email')
+                        <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
                     <div class="form-group md:col-span-2">
                         <label for="edit_alamat_supplier" class="form-label">Address</label>
                         <input type="text" name="alamat" id="edit_alamat_supplier" class="form-input">
@@ -54,12 +61,13 @@
 </div>
 
 <script>
-function openEditSupplierModal(id, nama, divisi, kontak, telepon, alamat) {
+function openEditSupplierModal(id, nama, divisi, kontak, telepon, email, alamat) {
     document.getElementById('form-edit-supplier').action = '{{ route('supplier.update', ':id') }}'.replace(':id', id);
     document.getElementById('edit_nama_supplier').value = nama;
     document.getElementById('edit_divisi_supplier').value = divisi || '';
     document.getElementById('edit_kontak_supplier').value = kontak || '';
     document.getElementById('edit_telepon_supplier').value = telepon || '';
+    document.getElementById('edit_email_supplier').value = email || '';
     document.getElementById('edit_alamat_supplier').value = alamat || '';
     openModal('modal-supplier-edit');
 }

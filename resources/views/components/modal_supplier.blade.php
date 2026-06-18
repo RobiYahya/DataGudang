@@ -41,6 +41,13 @@
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                         @enderror
                     </div>
+                    <div class="form-group">
+                        <label for="email_supplier" class="form-label">Email</label>
+                        <input type="email" name="email" id="email_supplier" class="form-input" placeholder="Enter supplier email">
+                        @error('email')
+                        <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
                     <div class="form-group md:col-span-2">
                         <label for="alamat_supplier" class="form-label">Address</label>
                         <input type="text" name="alamat" id="alamat_supplier" class="form-input" placeholder="Enter address">

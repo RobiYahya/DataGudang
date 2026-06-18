@@ -18,11 +18,7 @@ class Barang extends Model
 
     public function getFormattedIdAttribute()
     {
-        $prefix = strtolower(substr(preg_replace('/[^a-zA-Z]/', '', $this->nama_barang ?? ''), 0, 3));
-        if (strlen($prefix) < 3) {
-            $prefix = str_pad($prefix, 3, 'x');
-        }
-        return $prefix . str_pad($this->id_barang, 4, '0', STR_PAD_LEFT);
+        return 'itm' . str_pad($this->id_barang, 3, '0', STR_PAD_LEFT);
     }
 
     public function kategori()

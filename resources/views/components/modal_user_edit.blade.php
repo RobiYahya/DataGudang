@@ -23,8 +23,10 @@
                         <input type="email" name="email" id="edit_email" class="form-input" required>
                     </div>
                     <div class="form-group">
-                        <label for="edit_id_pegawai" class="form-label">Employee ID</label>
-                        <input type="text" name="id_pegawai" id="edit_id_pegawai" class="form-input" required>
+                        <label class="form-label">Employee ID</label>
+                        <input type="text" id="edit_id_pegawai" class="form-input bg-gray-100 cursor-not-allowed"
+                               value="{{ isset($editUser) ? $editUser->id_pegawai : '' }}"
+                               readonly disabled>
                     </div>
                     <div class="form-group">
                         <label for="edit_role" class="form-label">Role</label>

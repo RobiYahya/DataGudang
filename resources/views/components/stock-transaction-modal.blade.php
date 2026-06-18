@@ -33,19 +33,23 @@
                 <form action="{{ $type === 'masuk' ? route('barang_masuk.store') : route('barang_keluar.store') }}" method="POST">
                     @csrf
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div class="form-group">
-                            <label for="{{ $selectId }}" class="form-label">Item</label>
-                            <select name="id_barang" id="{{ $selectId }}" class="form-input" required>
-                                <option value="">Select Item</option>
-                                @if(isset($barang))
-                                    @foreach($barang as $b)
-                                    <option value="{{ $b->id_barang }}">{{ $b->nama_barang }} (Stock: {{ $b->stok }})</option>
-                                    @endforeach
-                                @endif
-                            </select>
-                            @error('id_barang')
-                            <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
-                            @enderror
+                        <div class="form-group relative" id="ac-wrap-{{ $modalId }}"
+                             data-barang='@json($barang->map(fn($b) => [
+                                 "id"    => $b->id_barang,
+                                 "label" => $b->nama_barang . " (Stock: " . $b->stok . ")"
+                             ]))'>
+                            <label class="form-label">Item</label>
+                            <input type="text" id="ac-text-{{ $modalId }}"
+                                   class="form-input" placeholder="Type item name..."
+                                   autocomplete="off">
+                            <input type="hidden" name="id_barang" id="ac-id-{{ $modalId }}">
+                            <ul id="ac-list-{{ $modalId }}"
+                                class="absolute z-50 bg-white border border-gray-200 rounded-lg shadow-lg
+                                       w-full max-h-48 overflow-y-auto hidden mt-1">
+                            </ul>
+                            <p id="ac-err-{{ $modalId }}" class="text-red-500 text-sm mt-1 hidden">
+                                Please select an item from the suggestion list.
+                            </p>
                         </div>
                         <div class="form-group">
                             <label for="{{ $jumlahId }}" class="form-label">Quantity</label>
@@ -80,16 +84,23 @@
                     @method('PUT')
                     <input type="hidden" name="id" id="{{ $hiddenId }}">
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div class="form-group">
-                            <label for="{{ $selectId }}" class="form-label">Item</label>
-                            <select name="id_barang" id="{{ $selectId }}" class="form-input" required>
-                                <option value="">Select Item</option>
-                                @if(isset($barang))
-                                    @foreach($barang as $b)
-                                    <option value="{{ $b->id_barang }}">{{ $b->nama_barang }} (Stock: {{ $b->stok }})</option>
-                                    @endforeach
-                                @endif
-                            </select>
+                        <div class="form-group relative" id="ac-wrap-{{ $modalId }}"
+                             data-barang='@json($barang->map(fn($b) => [
+                                 "id"    => $b->id_barang,
+                                 "label" => $b->nama_barang . " (Stock: " . $b->stok . ")"
+                             ]))'>
+                            <label class="form-label">Item</label>
+                            <input type="text" id="ac-text-{{ $modalId }}"
+                                   class="form-input" placeholder="Type item name..."
+                                   autocomplete="off">
+                            <input type="hidden" name="id_barang" id="ac-id-{{ $modalId }}">
+                            <ul id="ac-list-{{ $modalId }}"
+                                class="absolute z-50 bg-white border border-gray-200 rounded-lg shadow-lg
+                                       w-full max-h-48 overflow-y-auto hidden mt-1">
+                            </ul>
+                            <p id="ac-err-{{ $modalId }}" class="text-red-500 text-sm mt-1 hidden">
+                                Please select an item from the suggestion list.
+                            </p>
                         </div>
                         <div class="form-group">
                             <label for="{{ $jumlahId }}" class="form-label">Quantity</label>
@@ -112,27 +123,29 @@
 
                 @if($type === 'masuk')
                 <script>
-                function openEditModalMasuk(id, barangId, jumlah, tanggal, keterangan) {
+                function openEditModalMasuk(id, barangId, jumlah, tanggal, keterangan, namaBarang) {
                     const form = document.getElementById('form-edit-barang-masuk');
                     form.action = '{{ route('barang_masuk.update', ':id') }}'.replace(':id', id);
                     document.getElementById('edit_id_masuk').value = id;
-                    document.getElementById('edit_barang_masuk').value = barangId;
                     document.getElementById('edit_jumlah_masuk').value = jumlah;
                     document.getElementById('edit_tanggal_masuk').value = tanggal;
                     document.getElementById('edit_keterangan_masuk').value = keterangan || '';
+                    document.getElementById('ac-text-modal-edit-barang-masuk').value = namaBarang || '';
+                    document.getElementById('ac-id-modal-edit-barang-masuk').value   = barangId;
                     openModal('modal-edit-barang-masuk');
                 }
                 </script>
                 @else
                 <script>
-                function openEditModalKeluar(id, barangId, jumlah, tanggal, keterangan) {
+                function openEditModalKeluar(id, barangId, jumlah, tanggal, keterangan, namaBarang) {
                     const form = document.getElementById('form-edit-barang-keluar');
                     form.action = '{{ route('barang_keluar.update', ':id') }}'.replace(':id', id);
                     document.getElementById('edit_id_keluar').value = id;
-                    document.getElementById('edit_barang_keluar').value = barangId;
                     document.getElementById('edit_jumlah_keluar').value = jumlah;
                     document.getElementById('edit_tanggal_keluar').value = tanggal;
                     document.getElementById('edit_keterangan_keluar').value = keterangan || '';
+                    document.getElementById('ac-text-modal-edit-barang-keluar').value = namaBarang || '';
+                    document.getElementById('ac-id-modal-edit-barang-keluar').value   = barangId;
                     openModal('modal-edit-barang-keluar');
                 }
                 </script>
@@ -141,3 +154,62 @@
         </div>
     </div>
 </div>
+
+<script>
+(function () {
+    function initAC(modalId) {
+        const wrap = document.getElementById('ac-wrap-' + modalId);
+        if (!wrap) return;
+
+        const items  = JSON.parse(wrap.dataset.barang || '[]');
+        const text   = document.getElementById('ac-text-' + modalId);
+        const hidden = document.getElementById('ac-id-'   + modalId);
+        const list   = document.getElementById('ac-list-' + modalId);
+        const err    = document.getElementById('ac-err-'  + modalId);
+
+        text.addEventListener('input', function () {
+            const q = this.value.toLowerCase().trim();
+            hidden.value = '';
+            list.innerHTML = '';
+
+            if (!q) { list.classList.add('hidden'); return; }
+
+            const hits = items.filter(i => i.label.toLowerCase().includes(q));
+            if (!hits.length) { list.classList.add('hidden'); return; }
+
+            hits.forEach(function (item) {
+                const li = document.createElement('li');
+                li.textContent = item.label;
+                li.className = 'px-4 py-2 text-sm cursor-pointer hover:bg-purple-50';
+                li.addEventListener('mousedown', function (e) {
+                    e.preventDefault();
+                    text.value   = item.label;
+                    hidden.value = item.id;
+                    list.classList.add('hidden');
+                    err.classList.add('hidden');
+                });
+                list.appendChild(li);
+            });
+            list.classList.remove('hidden');
+        });
+
+        text.addEventListener('blur', function () {
+            setTimeout(() => list.classList.add('hidden'), 200);
+        });
+
+        const form = wrap.closest('form');
+        if (form) {
+            form.addEventListener('submit', function (e) {
+                if (!hidden.value) {
+                    e.preventDefault();
+                    err.classList.remove('hidden');
+                    text.focus();
+                }
+            });
+        }
+    }
+
+    ['modal-barang-masuk', 'modal-barang-keluar',
+     'modal-edit-barang-masuk', 'modal-edit-barang-keluar'].forEach(initAC);
+})();
+</script>

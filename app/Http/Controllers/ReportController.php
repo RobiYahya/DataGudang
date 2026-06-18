@@ -50,9 +50,9 @@ class ReportController extends Controller
                     'date'        => $item->tanggal
                                         ? Carbon::parse($item->tanggal)->format('d/m/Y H:i')
                                         : '-',
-                    'user'        => $item->causer_name ?? $item->user?->nama ?? 'Unknown',
+                    'user'        => $item->user?->nama ?? 'Unknown',
                     'action'      => $aksi,
-                    'item_name'   => $item->nama_barang ?? '-',
+                    'item_id'     => $item->item_id ?? '-',
                     'category_id' => $kategoriId,
                     'description' => $item->deskripsi ?? '-',
                 ];
@@ -227,7 +227,10 @@ class ReportController extends Controller
      */
     private function generateCSVReport($data, $reportType)
     {
-        $csv = '';
+        $title = $this->getReportTitle($reportType);
+        $csv  = '"' . str_replace('"', '""', $title) . '"' . "\n";
+        $csv .= '"Generated on: ' . date('Y-m-d H:i:s') . '"' . "\n";
+        $csv .= "\n";
 
         $headers = $this->getCSVHeaders($reportType);
         $escapedHeaders = array_map(function ($header) {
@@ -316,9 +319,9 @@ class ReportController extends Controller
 
                 return '<tr>
                     <td>' . $h($formattedDate) . '</td>
-                    <td>' . $h($item->causer_name ?? $item->user?->nama ?? '-') . '</td>
+                    <td>' . $h($item->user?->nama ?? 'Unknown') . '</td>
                     <td>' . $h($aksi) . '</td>
-                    <td>' . $h($item->nama_barang ?? '-') . '</td>
+                    <td>' . $h($item->item_id ?? '-') . '</td>
                     <td>' . $h($kategoriId) . '</td>
                     <td>' . $h($item->deskripsi ?? '-') . '</td>
                 </tr>';
@@ -379,9 +382,9 @@ class ReportController extends Controller
 
                 return [
                     $formattedDate,
-                    $item->causer_name ?? $item->user?->nama ?? 'Unknown',
+                    $item->user?->nama ?? 'Unknown',
                     $aksi,
-                    $item->nama_barang ?? '-',
+                    $item->item_id ?? '-',
                     $kategoriId,
                     $item->deskripsi ?? '-',
                 ];

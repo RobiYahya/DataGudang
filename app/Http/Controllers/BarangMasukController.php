@@ -14,12 +14,18 @@ class BarangMasukController extends Controller
         private StockTransactionService $service
     ) {}
 
-    public function index()
+    public function index(Request $request)
     {
-        $barangMasuk = BarangMasuk::with('barang')->latest()->paginate(10);
+        $search  = $request->input('search', '');
+        $tanggal = $request->input('tanggal', '');
+        $barangMasuk = BarangMasuk::with('barang')
+            ->when($search, fn($q) => $q->where('deskripsi', 'like', "%{$search}%")
+                                        ->orWhereHas('barang', fn($q2) => $q2->where('nama_barang', 'like', "%{$search}%")))
+            ->when($tanggal, fn($q) => $q->whereDate('tanggal', $tanggal))
+            ->latest()->paginate(10)->withQueryString();
         // BUG-009 Fix: Hanya ambil kolom yang dibutuhkan untuk dropdown modal
         $barang = Barang::select('id_barang', 'nama_barang', 'stok')->get();
-        return view('barang_masuk.index', compact('barangMasuk', 'barang'));
+        return view('barang_masuk.index', compact('barangMasuk', 'barang', 'search', 'tanggal'));
     }
 
     public function store(Request $request)

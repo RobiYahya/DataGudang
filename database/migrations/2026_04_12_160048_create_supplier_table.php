@@ -17,6 +17,7 @@ return new class extends Migration
             $table->string('divisi', 50)->nullable();
             $table->string('kontak', 50)->nullable();
             $table->string('no_telp', 13);
+            $table->string('email', 50)->nullable();
             $table->string('alamat', 250)->nullable();
             $table->timestamps();
         });

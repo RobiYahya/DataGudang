@@ -36,7 +36,7 @@ abstract class BaseStockTransaction implements StockTransactionInterface
                 $this->getLabel(),
                 $this->getLogPrefix() . ' item: ' . $barang->nama_barang . ' (' . $request->jumlah . ' units)',
                 $barang->id_kategori,
-                $barang->nama_barang
+                $barang->formatted_id
             );
         });
     }
@@ -81,7 +81,7 @@ abstract class BaseStockTransaction implements StockTransactionInterface
                     . $barangBaru->nama_barang
                     . ' (' . $validated['jumlah'] . ' units)',
                 $barangBaru->id_kategori,
-                $barangBaru->nama_barang
+                $barangBaru->formatted_id
             );
         });
     }
@@ -108,7 +108,7 @@ abstract class BaseStockTransaction implements StockTransactionInterface
                     'Deleted ' . strtolower($this->getLogPrefix()) . ' item: '
                         . $barang->nama_barang . ' (' . $jumlah . ' units)',
                     $barang->id_kategori,
-                    $barang->nama_barang
+                    $barang->formatted_id
                 );
             }
         });
