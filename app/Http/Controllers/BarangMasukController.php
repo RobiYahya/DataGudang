@@ -18,9 +18,10 @@ class BarangMasukController extends Controller
     {
         $search  = $request->input('search', '');
         $tanggal = $request->input('tanggal', '');
-        $barangMasuk = BarangMasuk::with('barang')
+        $barangMasuk = BarangMasuk::with('barang') // relasi sudah withTrashed() di model
             ->when($search, fn($q) => $q->where('deskripsi', 'like', "%{$search}%")
-                                        ->orWhereHas('barang', fn($q2) => $q2->where('nama_barang', 'like', "%{$search}%")))
+                                        // orWhereHas pakai withTrashed agar record tidak hilang saat barang di-soft-delete
+                                        ->orWhereHas('barang', fn($q2) => $q2->withTrashed()->where('nama_barang', 'like', "%{$search}%")))
             ->when($tanggal, fn($q) => $q->whereDate('tanggal', $tanggal))
             ->latest()->paginate(10)->withQueryString();
         // BUG-009 Fix: Hanya ambil kolom yang dibutuhkan untuk dropdown modal

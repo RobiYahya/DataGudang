@@ -4,18 +4,35 @@ namespace App\Services;
 
 use App\Models\Barang;
 use App\Models\BarangKeluar;
+use Illuminate\Support\Facades\DB;
 
 class TransaksiKeluar extends BaseStockTransaction
 {
+    /**
+     * Kurangi stok secara ATOMIC di level DB.
+     *
+     * Satu query UPDATE dengan kondisi WHERE stok >= jumlah memastikan
+     * tidak ada window race condition — stok tidak bisa negatif
+     * bahkan jika dua request concurrent lolos dari lockForUpdate.
+     */
     public function prosesStok(Barang $barang, int $jumlah): void
     {
-        if ($barang->stok < $jumlah) {
+        $updated = DB::table('barang')
+            ->where('id_barang', $barang->id_barang)
+            ->where('stok', '>=', $jumlah)
+            ->whereNull('deleted_at')
+            ->decrement('stok', $jumlah);
+
+        if (!$updated) {
+            // Refresh model supaya pesan error menampilkan stok terkini
+            $barang->refresh();
             throw new \Exception('Insufficient stock! Current stock: ' . $barang->stok . ' units');
         }
-
-        $barang->decrement('stok', $jumlah);
     }
 
+    /**
+     * Kembalikan stok saat record dihapus atau diupdate (rollback efek).
+     */
     public function kembalikanStok(Barang $barang, int $jumlah): void
     {
         $barang->increment('stok', $jumlah);
@@ -42,12 +59,14 @@ class TransaksiKeluar extends BaseStockTransaction
         return 'barang_keluar';
     }
 
+    /**
+     * Early non-atomic check untuk UX yang lebih baik (menampilkan pesan
+     * sebelum ke DB). Atomisitas sesungguhnya dijamin oleh prosesStok().
+     */
     protected function validasiSebelumUpdate(Barang $barang, int $jumlah): void
     {
-        $stokTersedia = $barang->stok;
-
-        if ($stokTersedia < $jumlah) {
-            throw new \Exception('Insufficient stock! Available stock: ' . $stokTersedia . ' units');
+        if ($barang->stok < $jumlah) {
+            throw new \Exception('Insufficient stock! Available stock: ' . $barang->stok . ' units');
         }
     }
 }

@@ -12,6 +12,7 @@
         <div class="modal-body">
             <form action="{{ route('kategori.store') }}" method="POST">
                 @csrf
+                <input type="hidden" name="_modal_id" value="modal-kategori">
                 <div class="form-group">
                     <label for="nama_kategori" class="form-label">Category Name</label>
                     <input type="text" name="nama_kategori" id="nama_kategori" class="form-input" placeholder="Enter category name" required oninput="this.value = this.value.replace(/[^a-zA-Z\s]/g, '').toLowerCase()">

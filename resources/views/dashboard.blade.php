@@ -23,7 +23,7 @@
 
     <!-- Stats Cards -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-        <!-- Barang Masuk Hari Ini -->
+        <!-- Incoming Items Today -->
         <div class="card">
             <div class="flex items-center justify-between">
                 <div>
@@ -38,7 +38,7 @@
             </div>
         </div>
 
-        <!-- Barang Keluar Hari Ini -->
+        <!-- Outgoing Items Today -->
         <div class="card">
             <div class="flex items-center justify-between">
                 <div>
@@ -53,7 +53,7 @@
             </div>
         </div>
 
-        <!-- Total Stok -->
+        <!-- Total Stock -->
         <div class="card">
             <div class="flex items-center justify-between">
                 <div>
@@ -68,7 +68,7 @@
             </div>
         </div>
 
-        <!-- Total Kategori -->
+        <!-- Total Categories -->
         <div class="card">
             <div class="flex items-center justify-between">
                 <div>
@@ -99,7 +99,7 @@
         </div>
     </div>
 
-    <!-- Barang Stok Minimum Table -->
+    <!-- Low Stock Items Table -->
     <div class="card">
         <h2 class="text-xl font-bold text-gray-800 mb-4">Low Stock Items</h2>
         <div class="overflow-x-auto">
@@ -118,8 +118,8 @@
                     <tr class="table-body-row">
                         <td class="table-cell-mono">{{ $barang->formatted_id }}</td>
                         <td class="table-cell">{{ $barang->nama_barang }}</td>
-                        <td class="table-cell-muted">{{ $barang->kategori->formatted_id ?? '-' }}</td>
-                        <td class="table-cell-muted">{{ $barang->supplier->formatted_id ?? '-' }}</td>
+                        <td class="table-cell-muted">{{ $barang->kategori->nama_kategori ?? '-' }}</td>
+                        <td class="table-cell-muted">{{ $barang->supplier->nama_supplier ?? '-' }}</td>
                         <td class="table-cell">
                             <span class="badge badge-red">{{ $barang->stok }}</span>
                         </td>

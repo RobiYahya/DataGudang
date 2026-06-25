@@ -54,20 +54,38 @@
                     <tr class="table-body-row">
                         <td class="table-cell-mono">{{ $item->formatted_id }}</td>
                         <td class="table-cell-mono">{{ $item->barang->formatted_id ?? '-' }}</td>
-                        <td class="table-cell">{{ $item->barang->nama_barang ?? '-' }}</td>
+                        <td class="table-cell">
+                            {{ $item->barang->nama_barang ?? '-' }}
+                            @if($item->barang && $item->barang->trashed())
+                                <span class="text-xs text-red-400 font-medium">(Deleted)</span>
+                            @endif
+                        </td>
                         <td class="table-cell">{{ $item->jumlah }}</td>
                         <td class="table-cell-muted">{{ $item->tanggal ? \Carbon\Carbon::parse($item->tanggal)->format('d/m/Y') : '-' }}</td>
                         <td class="table-cell-muted">{{ $item->deskripsi ?? '-' }}</td>
                         <td class="table-cell">
                             @if(auth()->user()->role === 'admin')
+                            @if($item->barang && $item->barang->trashed())
+                                {{-- Barang sudah dihapus: record ini read-only --}}
+                                <span class="inline-flex items-center gap-1 text-xs text-gray-400 bg-gray-100 px-2 py-1 rounded-full">
+                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                                    </svg>
+                                    Locked
+                                </span>
+                            @else
                             <div class="action-buttons">
                                 <button onclick="openEditModalMasuk({{ json_encode($item->id_masuk) }}, {{ json_encode($item->id_barang) }}, {{ json_encode($item->jumlah) }}, {{ json_encode($item->tanggal) }}, {{ json_encode($item->deskripsi) }}, {{ json_encode($item->barang->nama_barang ?? '') }})" class="btn btn-sm btn-primary">Edit</button>
-                                <form action="{{ route('barang_masuk.destroy', $item->id_masuk) }}" method="POST" class="contents" onsubmit="return confirm('Are you sure?')">
+                                <form id="delete-masuk-{{ $item->id_masuk }}" action="{{ route('barang_masuk.destroy', $item->id_masuk) }}" method="POST" class="contents">
                                     @csrf
                                     <input type="hidden" name="_method" value="DELETE">
-                                    <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                                    <button type="button" class="btn btn-sm btn-danger"
+                                            onclick="confirmDelete('delete-masuk-{{ $item->id_masuk }}', {{ json_encode($item->barang->nama_barang ?? $item->formatted_id) }}, 'Incoming Record')">
+                                        Delete
+                                    </button>
                                 </form>
                             </div>
+                            @endif
                             @else
                             <span class="text-gray-400">-</span>
                             @endif

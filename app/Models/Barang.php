@@ -16,6 +16,7 @@ class Barang extends Model
 
     protected $appends = ['formatted_id'];
 
+
     public function getFormattedIdAttribute()
     {
         return 'itm' . str_pad($this->id_barang, 3, '0', STR_PAD_LEFT);

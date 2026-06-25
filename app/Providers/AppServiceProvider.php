@@ -7,6 +7,9 @@ use App\Http\Controllers\BarangKeluarController;
 use App\Services\StockTransactionService;
 use App\Services\TransaksiMasuk;
 use App\Services\TransaksiKeluar;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -29,6 +32,15 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // Rate limiter login: max 5 percobaan per menit per (id_pegawai + IP)
+        RateLimiter::for('login', function (Request $request) {
+            return Limit::perMinute(5)
+                ->by($request->input('id_pegawai', '') . '|' . $request->ip())
+                ->response(function () {
+                    return back()
+                        ->withErrors(['id_pegawai' => 'Too many login attempts. Please try again in a minute.'])
+                        ->withInput(request()->only('id_pegawai'));
+                });
+        });
     }
 }

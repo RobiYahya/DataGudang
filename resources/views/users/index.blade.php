@@ -63,10 +63,13 @@
                             <div class="action-buttons">
                                 <button onclick="openEditUserModal({{ json_encode($user->id_user) }}, {{ json_encode($user->nama) }}, {{ json_encode($user->email) }}, {{ json_encode($user->id_pegawai) }}, {{ json_encode($user->role) }})" class="btn btn-sm btn-primary">Edit</button>
                                 @if($user->id_user !== auth()->user()->id_user)
-                                <form action="{{ route('users.destroy', $user->id_user) }}" method="POST" class="contents" onsubmit="return confirm('Are you sure you want to delete this user?')">
+                                <form id="delete-user-{{ $user->id_user }}" action="{{ route('users.destroy', $user->id_user) }}" method="POST" class="contents">
                                     @csrf
                                     <input type="hidden" name="_method" value="DELETE">
-                                    <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                                    <button type="button" class="btn btn-sm btn-danger"
+                                            onclick="confirmDelete('delete-user-{{ $user->id_user }}', {{ json_encode($user->nama) }}, 'User')">
+                                        Delete
+                                    </button>
                                 </form>
                                 @endif
                             </div>

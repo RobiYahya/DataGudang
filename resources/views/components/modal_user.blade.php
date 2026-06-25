@@ -12,6 +12,7 @@
         <div class="modal-body">
             <form action="{{ route('users.store') }}" method="POST">
                 @csrf
+                <input type="hidden" name="_modal_id" value="modal-user">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div class="form-group">
                         <label for="name" class="form-label">Name</label>

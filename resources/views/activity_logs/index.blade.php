@@ -26,8 +26,8 @@
                         <th class="table-header-cell">Time</th>
                         <th class="table-header-cell">User</th>
                         <th class="table-header-cell">Action</th>
-                        <th class="table-header-cell">Item ID</th>
-                        <th class="table-header-cell">Category ID</th>
+                        <th class="table-header-cell">Item</th>
+                        <th class="table-header-cell">Category</th>
                         <th class="table-header-cell">Description</th>
                     </tr>
                 </thead>
@@ -51,8 +51,18 @@
                                 <span class="badge badge-secondary">{{ ucfirst($log->aksi) }}</span>
                             @endif
                         </td>
-                        <td class="table-cell-mono">{{ $log->item_id ?? '-' }}</td>
-                        <td class="table-cell">{{ $log->kategori ? $log->kategori->formatted_id : ($log->id_kategori ?? '-') }}</td>
+                        <td class="table-cell-mono">
+                            @if($log->item_id)
+                                @php
+                                    $numId = (int) preg_replace('/[^0-9]/', '', $log->item_id);
+                                    $namaBarang = $barangMap[$numId] ?? null;
+                                @endphp
+                                <span title="{{ $log->item_id }}">{{ $namaBarang ?? $log->item_id }}</span>
+                            @else
+                                -
+                            @endif
+                        </td>
+                        <td class="table-cell">{{ $log->kategori->nama_kategori ?? '-' }}</td>
                         <td class="table-cell">{{ $log->deskripsi }}</td>
                     </tr>
                     @empty

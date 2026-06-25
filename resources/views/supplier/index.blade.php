@@ -63,10 +63,13 @@
                             @if(auth()->user()->role === 'admin')
                             <div class="action-buttons">
                                 <button onclick="openEditSupplierModal({{ json_encode($item->id_supplier) }}, {{ json_encode($item->nama_supplier) }}, {{ json_encode($item->divisi) }}, {{ json_encode($item->kontak) }}, {{ json_encode($item->no_telp) }}, {{ json_encode($item->email) }}, {{ json_encode($item->alamat) }})" class="btn btn-sm btn-primary">Edit</button>
-                                <form action="{{ route('supplier.destroy', $item->id_supplier) }}" method="POST" class="contents" onsubmit="return confirm('Are you sure?')">
+                                <form id="delete-supplier-{{ $item->id_supplier }}" action="{{ route('supplier.destroy', $item->id_supplier) }}" method="POST" class="contents">
                                     @csrf
                                     <input type="hidden" name="_method" value="DELETE">
-                                    <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                                    <button type="button" class="btn btn-sm btn-danger"
+                                            onclick="confirmDelete('delete-supplier-{{ $item->id_supplier }}', {{ json_encode($item->nama_supplier) }}, 'Supplier')">
+                                        Delete
+                                    </button>
                                 </form>
                             </div>
                             @else

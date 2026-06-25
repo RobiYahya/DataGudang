@@ -13,6 +13,7 @@
             <form id="form-edit-user" action="" method="POST">
                 @csrf
                 <input type="hidden" name="_method" value="PUT">
+                <input type="hidden" name="_modal_id" value="modal-user-edit">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div class="form-group">
                         <label for="edit_name" class="form-label">Name</label>

@@ -32,6 +32,7 @@
             @if($mode === 'create')
                 <form action="{{ $type === 'masuk' ? route('barang_masuk.store') : route('barang_keluar.store') }}" method="POST">
                     @csrf
+                    <input type="hidden" name="_modal_id" value="{{ $modalId }}">
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div class="form-group relative" id="ac-wrap-{{ $modalId }}"
                              data-barang='@json($barang->map(fn($b) => [
@@ -60,7 +61,7 @@
                         </div>
                         <div class="form-group">
                             <label for="{{ $tanggalId }}" class="form-label">Date</label>
-                            <input type="date" name="tanggal" id="{{ $tanggalId }}" value="{{ date('Y-m-d') }}" class="form-input" required>
+                         <input type="date" name="tanggal" id="{{ $tanggalId }}" value="{{ date('Y-m-d') }}" class="form-input bg-gray-100 cursor-not-allowed" required readonly>
                             @error('tanggal')
                             <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                             @enderror
@@ -82,6 +83,7 @@
                 <form id="{{ $formId }}" action="" method="POST">
                     @csrf
                     @method('PUT')
+                    <input type="hidden" name="_modal_id" value="{{ $modalId }}">
                     <input type="hidden" name="id" id="{{ $hiddenId }}">
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div class="form-group relative" id="ac-wrap-{{ $modalId }}"
@@ -108,7 +110,7 @@
                         </div>
                         <div class="form-group">
                             <label for="{{ $tanggalId }}" class="form-label">Date</label>
-                            <input type="date" name="tanggal" id="{{ $tanggalId }}" class="form-input" required>
+                             <input type="date" name="tanggal" id="{{ $tanggalId }}" class="form-input bg-gray-100 cursor-not-allowed" required readonly>
                         </div>
                         <div class="form-group">
                             <label for="{{ $keteranganId }}" class="form-label">Description</label>
@@ -128,7 +130,10 @@
                     form.action = '{{ route('barang_masuk.update', ':id') }}'.replace(':id', id);
                     document.getElementById('edit_id_masuk').value = id;
                     document.getElementById('edit_jumlah_masuk').value = jumlah;
-                    document.getElementById('edit_tanggal_masuk').value = tanggal;
+                    const dateInputMasuk = document.getElementById('edit_tanggal_masuk');
+                    dateInputMasuk.value = tanggal;
+                    dateInputMasuk.min   = tanggal;
+                    dateInputMasuk.max   = tanggal;
                     document.getElementById('edit_keterangan_masuk').value = keterangan || '';
                     document.getElementById('ac-text-modal-edit-barang-masuk').value = namaBarang || '';
                     document.getElementById('ac-id-modal-edit-barang-masuk').value   = barangId;
@@ -142,7 +147,10 @@
                     form.action = '{{ route('barang_keluar.update', ':id') }}'.replace(':id', id);
                     document.getElementById('edit_id_keluar').value = id;
                     document.getElementById('edit_jumlah_keluar').value = jumlah;
-                    document.getElementById('edit_tanggal_keluar').value = tanggal;
+                    const dateInputKeluar = document.getElementById('edit_tanggal_keluar');
+                    dateInputKeluar.value = tanggal;
+                    dateInputKeluar.min   = tanggal;
+                    dateInputKeluar.max   = tanggal;
                     document.getElementById('edit_keterangan_keluar').value = keterangan || '';
                     document.getElementById('ac-text-modal-edit-barang-keluar').value = namaBarang || '';
                     document.getElementById('ac-id-modal-edit-barang-keluar').value   = barangId;

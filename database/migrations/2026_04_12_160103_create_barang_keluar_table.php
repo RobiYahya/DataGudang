@@ -19,10 +19,11 @@ return new class extends Migration
             $table->date('tanggal')->index();                  // index: mempercepat query filter tanggal
             $table->string('deskripsi', 50)->nullable();
             $table->timestamps();
+            $table->softDeletes();                             // data transaksi tidak hilang permanen
 
             $table->foreign('id_barang')
                 ->references('id_barang')->on('barang')
-                ->onDelete('cascade');
+                ->onDelete('restrict');                        // restrict: blokir hard-delete barang jika masih ada transaksi
 
             $table->foreign('id_user')
                 ->references('id_user')->on('users')

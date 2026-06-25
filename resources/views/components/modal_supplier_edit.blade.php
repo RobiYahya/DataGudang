@@ -13,8 +13,9 @@
             <form id="form-edit-supplier" action="" method="POST">
                 @csrf
                 <input type="hidden" name="_method" value="PUT">
+                <input type="hidden" name="_modal_id" value="modal-supplier-edit">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div class="form-group">
+                    <div class="form-group md:col-span-2">
                         <label for="edit_nama_supplier" class="form-label">Supplier Name</label>
                         <input type="text" name="nama_supplier" id="edit_nama_supplier" class="form-input" required>
                         @error('nama_supplier')
@@ -48,7 +49,7 @@
                     </div>
                     <div class="form-group md:col-span-2">
                         <label for="edit_alamat_supplier" class="form-label">Address</label>
-                        <input type="text" name="alamat" id="edit_alamat_supplier" class="form-input">
+                        <textarea name="alamat" id="edit_alamat_supplier" class="form-input" rows="3" placeholder="Enter supplier address"></textarea>
                     </div>
                 </div>
                 <div class="modal-footer">

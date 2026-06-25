@@ -12,8 +12,9 @@
         <div class="modal-body">
             <form action="{{ route('supplier.store') }}" method="POST">
                 @csrf
+                <input type="hidden" name="_modal_id" value="modal-supplier">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div class="form-group">
+                    <div class="form-group md:col-span-2">
                         <label for="nama_supplier" class="form-label">Supplier Name</label>
                         <input type="text" name="nama_supplier" id="nama_supplier" class="form-input" placeholder="Enter supplier name" required>
                         @error('nama_supplier')
@@ -50,7 +51,7 @@
                     </div>
                     <div class="form-group md:col-span-2">
                         <label for="alamat_supplier" class="form-label">Address</label>
-                        <input type="text" name="alamat" id="alamat_supplier" class="form-input" placeholder="Enter address">
+                        <textarea name="alamat" id="alamat_supplier" class="form-input" rows="3" placeholder="Enter supplier address"></textarea>
                         @error('alamat')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                         @enderror

@@ -52,7 +52,7 @@ class ReportController extends Controller
                                         : '-',
                     'user'        => $item->user?->nama ?? 'Unknown',
                     'action'      => $aksi,
-                    'item_id'     => $item->item_id ?? '-',
+                    'item_name'   => $item->item_id ?? '-',  // Fix: key cocok dengan JS column definition
                     'category_id' => $kategoriId,
                     'description' => $item->deskripsi ?? '-',
                 ];
@@ -255,8 +255,8 @@ class ReportController extends Controller
     private function getReportTitle($reportType)
     {
         $titles = [
-            'barang_masuk'  => 'Barang Masuk Report',
-            'barang_keluar' => 'Barang Keluar Report',
+            'barang_masuk'  => 'Incoming Items Report',
+            'barang_keluar' => 'Outgoing Items Report',
             'data_edit'     => 'Data Edit Report',
             'data_delete'   => 'Data Delete Report',
         ];

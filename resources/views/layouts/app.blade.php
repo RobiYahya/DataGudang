@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'Magura')</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/components.css') }}">
     <style>
@@ -13,11 +14,11 @@
         }
     </style>
 </head>
-<body class="min-h-screen bg-gray-100">
+<body class="min-h-screen bg-gray-100 overflow-x-hidden">
     <div class="flex">
         <!-- Mobile Header -->
         <div class="lg:hidden fixed top-0 left-0 right-0 bg-purple-600 p-4 z-50 flex items-center justify-between">
-            <img src="{{ asset('MAGURA (1).png') }}" alt="Logo" class="h-10 w-auto">
+            <img src="{{ asset('MAGURA (1).png') }}" alt="Logo" class="h-10 w-auto" draggable="false" style="pointer-events:none;">
             <button onclick="toggleSidebar()" class="text-white p-2">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
@@ -30,7 +31,7 @@
             <div class="absolute inset-0 bg-black bg-opacity-50" onclick="toggleSidebar()"></div>
             <div class="absolute left-0 top-0 bottom-0 w-64 bg-purple-600 p-6 transform transition-transform">
                 <div class="flex items-center justify-between mb-8">
-                    <img src="{{ asset('MAGURA (1).png') }}" alt="Logo" class="h-12 w-auto">
+                    <img src="{{ asset('MAGURA (1).png') }}" alt="Logo" class="h-12 w-auto" draggable="false" style="pointer-events:none;">
                     <button onclick="toggleSidebar()" class="text-white">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
@@ -42,21 +43,20 @@
         </div>
 
         <!-- Desktop Sidebar -->
-        <div class="hidden lg:block w-64 bg-purple-600 min-h-screen p-6">
-            <img src="{{ asset('MAGURA (1).png') }}" alt="Logo" class="h-14 w-auto mb-8">
+        <div class="hidden lg:flex lg:flex-col w-64 bg-purple-600 h-screen sticky top-0 p-6 overflow-y-auto flex-shrink-0">
+            <img src="{{ asset('MAGURA (1).png') }}" alt="Logo" class="h-14 w-auto mb-8" draggable="false" style="pointer-events:none;">
             @include('components.sidebar')
         </div>
 
         <!-- Main Content -->
-        <div class="flex-1 p-6 lg:p-8 pt-20 lg:pt-8">
+        <div class="flex-1 min-w-0 p-6 lg:p-8 pt-20 lg:pt-8 overflow-x-hidden">
             @yield('content')
         </div>
     </div>
 
     <script>
         function toggleSidebar() {
-            const sidebar = document.getElementById('mobileSidebar');
-            sidebar.classList.toggle('hidden');
+            document.getElementById('mobileSidebar').classList.toggle('hidden');
         }
 
         function openModal(modalId) {
@@ -82,14 +82,116 @@
                 : '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>';
         }
 
-        // Close modal when clicking outside — delegated so it works for modals included dynamically
+        // Tutup modal saat klik backdrop
         document.addEventListener('click', function(e) {
             if (e.target.classList.contains('modal-overlay')) {
                 e.target.classList.add('hidden');
                 e.target.style.display = 'none';
             }
         });
-        // ── Live Search AJAX: support search + date filter, no page reload ──
+
+        // Tutup modal saat tekan Escape
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                document.querySelectorAll('.modal-overlay:not(.hidden)').forEach(function(m) {
+                    m.classList.add('hidden');
+                    m.style.display = 'none';
+                });
+            }
+        });
+
+        // ── SweetAlert2 Helpers ───────────────────────────────────────────────
+
+        /**
+         * Replace browser confirm() — show SweetAlert2 delete confirmation modal.
+         * @param {string} formId   — ID of the delete <form> to submit
+         * @param {string} itemName — Name of the item to delete
+         * @param {string} itemType — Item type ('Item', 'Category', etc.)
+         */
+        function confirmDelete(formId, itemName, itemType) {
+            Swal.fire({
+                title: 'Delete ' + itemType + '?',
+                html: 'Are you sure you want to delete <b>' + itemName + '</b>?'
+                    + '<br><span style="font-size:0.85rem;color:#6b7280">This action cannot be undone.</span>',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#ef4444',
+                cancelButtonColor: '#6b7280',
+                confirmButtonText: 'Yes, Delete',
+                cancelButtonText: 'Cancel',
+                reverseButtons: true,
+                focusCancel: true
+            }).then(function(result) {
+                if (result.isConfirmed) {
+                    document.getElementById(formId).submit();
+                }
+            });
+        }
+
+        /** Tampilkan popup error */
+        function showError(message) {
+            Swal.fire({
+                icon: 'error',
+                title: 'Error!',
+                text: message,
+                confirmButtonColor: '#9333ea'
+            });
+        }
+
+        /** Tampilkan toast sukses pojok kanan atas (auto-dismiss 3 detik) */
+        function showSuccess(message) {
+            Swal.fire({
+                icon: 'success',
+                title: message,
+                toast: true,
+                position: 'top-end',
+                showConfirmButton: false,
+                timer: 3000,
+                timerProgressBar: true
+            });
+        }
+
+        // Auto-show session flash messages via SweetAlert2
+        @if(session('success'))
+        document.addEventListener('DOMContentLoaded', function() {
+            showSuccess(@json(session('success')));
+        });
+        @endif
+        @if(session('error'))
+        document.addEventListener('DOMContentLoaded', function() {
+            showError(@json(session('error')));
+        });
+        @endif
+
+        // ── Validation Error Handler ───────────────────────────────────────────
+        // Modal form  → buka kembali modal, inline error messages akan tampil di dalam form
+        // Non-modal   → tampilkan SweetAlert2 dengan daftar error
+        @if($errors->any())
+        @php
+            $_modalId   = old('_modal_id');
+            $_errorList = $errors->all();
+        @endphp
+        document.addEventListener('DOMContentLoaded', function() {
+            var _modal  = @json($_modalId ?? null);
+            var _errors = @json($_errorList);
+            if (_modal) {
+                openModal(_modal);
+            } else if (_errors.length > 0) {
+                var html = '<ul style="text-align:left;margin-top:8px">'
+                    + _errors.map(function(e){ return '<li style="padding:2px 0">&#8226; ' + e + '</li>'; }).join('')
+                    + '</ul>';
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Please fix the following errors:',
+                    html: html,
+                    confirmButtonColor: '#9333ea',
+                    confirmButtonText: 'OK, fix it'
+                });
+            }
+        });
+        @endif
+
+        // ── Live Search AJAX ──────────────────────────────────────────────────
         (function () {
             var debounceTimer;
 
@@ -105,14 +207,12 @@
                     clearTimeout(debounceTimer);
                     debounceTimer = setTimeout(function () {
                         var url = new URL(form.action || window.location.href);
-                        // Bersihkan semua param lama, bangun dari FormData
                         url.search = '';
                         new FormData(form).forEach(function (val, key) {
                             if (val.trim() !== '') url.searchParams.set(key, val.trim());
                         });
                         url.searchParams.delete('page');
 
-                        // Loading indicator
                         inputs.forEach(function (i) { i.style.opacity = '0.5'; });
 
                         fetch(url.toString())
@@ -137,7 +237,7 @@
 
                 inputs.forEach(function (inp) {
                     inp.addEventListener('input', doSearch);
-                    inp.addEventListener('change', doSearch); // untuk date picker
+                    inp.addEventListener('change', doSearch);
                 });
             });
         })();

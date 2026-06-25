@@ -21,6 +21,9 @@ return new class extends Migration
             $table->decimal('harga', 10, 2)->default(0.00);
             $table->timestamps();
             $table->softDeletes();
+            // CATATAN: Tidak menggunakan DB-level UNIQUE pada nama_barang karena
+            // MySQL UNIQUE mencakup soft-deleted rows (deleted_at IS NOT NULL).
+            // Proteksi duplikat dilakukan di application layer dengan ->whereNull('deleted_at').
 
             $table->foreign('id_kategori')
                 ->references('id_kategori')->on('kategori')

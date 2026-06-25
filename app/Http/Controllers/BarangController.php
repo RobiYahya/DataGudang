@@ -1,74 +1,44 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Models;
 
-use App\Models\Barang;
-use App\Models\Kategori;
-use App\Models\Supplier;
-use App\Models\ActivityLog;
-use Illuminate\Http\Request;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
-class BarangController extends Controller
+class Barang extends Model
 {
-    public function index(Request $request)
+    use HasFactory, SoftDeletes;
+
+    protected $table = 'barang';
+    protected $primaryKey = 'id_barang';
+    protected $fillable = ['nama_barang', 'id_kategori', 'id_supplier', 'stok', 'min_stok', 'harga'];
+
+    protected $appends = ['formatted_id'];
+
+
+    public function getFormattedIdAttribute()
     {
-        $search = $request->input('search', '');
-        $barang = Barang::with(['kategori', 'supplier'])
-            ->when($search, fn($q) => $q->where('nama_barang', 'like', "%{$search}%"))
-            ->paginate(10)->withQueryString();
-        $kategori = Kategori::select('id_kategori', 'nama_kategori')->get();
-        $supplier = Supplier::select('id_supplier', 'nama_supplier')->get();
-        return view('barang.index', compact('barang', 'kategori', 'supplier', 'search'));
+        return 'itm' . str_pad($this->id_barang, 3, '0', STR_PAD_LEFT);
     }
 
-    public function store(Request $request)
+    public function kategori()
     {
-        $request->validate([
-            'nama_barang' => 'required|string|max:50',
-            'id_kategori' => 'required|exists:kategori,id_kategori',
-            'id_supplier' => 'required|exists:supplier,id_supplier',
-            'stok'        => 'required|integer|min:0',
-            'min_stok'    => 'required|integer|min:0',
-            'harga'       => 'required|numeric|min:0',
-        ]);
-
-        $barang = Barang::create($request->only([
-            'nama_barang', 'id_kategori', 'id_supplier', 'stok', 'min_stok', 'harga'
-        ]));
-
-        ActivityLog::log('create', 'Added item: ' . $barang->nama_barang, $barang->id_kategori, $barang->formatted_id);
-
-        return redirect()->route('barang.index')->with('success', 'Item added successfully');
+        return $this->belongsTo(Kategori::class, 'id_kategori', 'id_kategori');
     }
 
-    public function update(Request $request, Barang $barang)
+    public function supplier()
     {
-        $request->validate([
-            'nama_barang' => 'required|string|max:50',
-            'id_kategori' => 'required|exists:kategori,id_kategori',
-            'id_supplier' => 'required|exists:supplier,id_supplier',
-            'min_stok'    => 'required|integer|min:0',
-            'harga'       => 'required|numeric|min:0',
-        ]);
-
-        $barang->update($request->only([
-            'nama_barang', 'id_kategori', 'id_supplier', 'min_stok', 'harga'
-        ]));
-
-        ActivityLog::log('update', 'Updated item: ' . $barang->nama_barang, $barang->id_kategori, $barang->formatted_id);
-
-        return redirect()->route('barang.index')->with('success', 'Item updated successfully');
+        return $this->belongsTo(Supplier::class, 'id_supplier', 'id_supplier');
     }
 
-    public function destroy(Barang $barang)
+    public function barangMasuk()
     {
-        $idKategori = $barang->id_kategori;
-        $namaBarang = $barang->nama_barang;
-        $formattedId = $barang->formatted_id;
-        $barang->delete();
+        return $this->hasMany(BarangMasuk::class, 'id_barang', 'id_barang');
+    }
 
-        ActivityLog::log('delete', 'Deleted item: ' . $namaBarang, $idKategori, $formattedId);
-
-        return redirect()->route('barang.index')->with('success', 'Item deleted successfully');
+    public function barangKeluar()
+    {
+        return $this->hasMany(BarangKeluar::class, 'id_barang', 'id_barang');
     }
 }

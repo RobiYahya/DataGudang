@@ -13,6 +13,7 @@
             <form id="form-edit-kategori" action="" method="POST">
                 @csrf
                 <input type="hidden" name="_method" value="PUT">
+                <input type="hidden" name="_modal_id" value="modal-kategori-edit">
                 <div class="form-group">
                     <label for="edit_nama_kategori" class="form-label">Category Name</label>
                     <input type="text" name="nama_kategori" id="edit_nama_kategori" class="form-input" required oninput="this.value = this.value.replace(/[^a-zA-Z\s]/g, '').toLowerCase()">

@@ -81,10 +81,13 @@
                             @if(auth()->user()->role === 'admin')
                             <div class="action-buttons">
                                 <button onclick="openEditKategoriModal({{ json_encode($item->id_kategori) }}, {{ json_encode($item->nama_kategori) }})" class="btn btn-sm btn-primary">Edit</button>
-                                <form action="{{ route('kategori.destroy', $item->id_kategori) }}" method="POST" class="contents" onsubmit="return confirm('Are you sure you want to delete this category?')">
+                                <form id="delete-kategori-{{ $item->id_kategori }}" action="{{ route('kategori.destroy', $item->id_kategori) }}" method="POST" class="contents">
                                     @csrf
                                     <input type="hidden" name="_method" value="DELETE">
-                                    <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                                    <button type="button" class="btn btn-sm btn-danger"
+                                            onclick="confirmDelete('delete-kategori-{{ $item->id_kategori }}', {{ json_encode($item->nama_kategori) }}, 'Category')">
+                                        Delete
+                                    </button>
                                 </form>
                             </div>
                             @else

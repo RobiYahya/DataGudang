@@ -20,6 +20,7 @@
             @if($mode === 'create')
                 <form action="{{ route('barang.store') }}" method="POST">
                     @csrf
+                    <input type="hidden" name="_modal_id" value="modal-barang">
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div class="form-group">
                             <label for="nama_barang" class="form-label">Item Name</label>
@@ -58,21 +59,24 @@
                         </div>
                         <div class="form-group">
                             <label for="stok_barang" class="form-label">Stock</label>
-                            <input type="number" name="stok" id="stok_barang" value="0" class="form-input" required>
+                            <input type="number" name="stok" id="stok_barang" value="0" min="0" class="form-input" required>
                             @error('stok')
                             <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                             @enderror
                         </div>
                         <div class="form-group">
                             <label for="minimum_stok_barang" class="form-label">Minimum Stock</label>
-                            <input type="number" name="min_stok" id="minimum_stok_barang" value="10" class="form-input" required>
+                            <input type="number" name="min_stok" id="minimum_stok_barang" value="10" min="0" class="form-input" required>
                             @error('min_stok')
                             <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                             @enderror
                         </div>
                         <div class="form-group">
                             <label for="harga_beli_barang" class="form-label">Purchase Price</label>
-                            <input type="number" name="harga" id="harga_beli_barang" class="form-input" placeholder="Enter purchase price" required>
+                            <div class="relative">
+                                <span class="absolute left-3 inset-y-0 flex items-center pointer-events-none text-gray-500 text-sm font-medium">Rp</span>
+                                <input type="number" name="harga" id="harga_beli_barang" class="form-input pl-10" placeholder="0" min="0" required>
+                            </div>
                             @error('harga')
                             <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                             @enderror
@@ -87,6 +91,7 @@
                 <form id="form-edit-barang" action="" method="POST">
                     @csrf
                     <input type="hidden" name="_method" value="PUT">
+                    <input type="hidden" name="_modal_id" value="modal-barang-edit">
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div class="form-group">
                             <label for="edit_nama_barang" class="form-label">Item Name</label>
@@ -117,11 +122,14 @@
 
                         <div class="form-group">
                             <label for="edit_minimum_stok_barang" class="form-label">Minimum Stock</label>
-                            <input type="number" name="min_stok" id="edit_minimum_stok_barang" class="form-input" required>
+                            <input type="number" name="min_stok" id="edit_minimum_stok_barang" min="0" class="form-input" required>
                         </div>
                         <div class="form-group">
                             <label for="edit_harga_beli_barang" class="form-label">Purchase Price</label>
-                            <input type="number" name="harga" id="edit_harga_beli_barang" class="form-input" required>
+                            <div class="relative">
+                                <span class="absolute left-3 inset-y-0 flex items-center pointer-events-none text-gray-500 text-sm font-medium">Rp</span>
+                                <input type="number" name="harga" id="edit_harga_beli_barang" min="0" class="form-input pl-10" required>
+                            </div>
                         </div>
                     </div>
                     <div class="modal-footer">
@@ -137,7 +145,7 @@
                     document.getElementById('edit_kategori_barang').value = kategoriId;
                     document.getElementById('edit_supplier_barang').value = supplierId;
                     document.getElementById('edit_minimum_stok_barang').value = minimumStok;
-                    document.getElementById('edit_harga_beli_barang').value = hargaBeli;
+                    document.getElementById('edit_harga_beli_barang').value = Math.round(hargaBeli); // intval: no .00
                     openModal('modal-barang-edit');
                 }
                 </script>

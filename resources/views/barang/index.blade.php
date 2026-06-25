@@ -41,8 +41,8 @@
                     <tr>
                         <th class="table-header-cell">Item ID</th>
                         <th class="table-header-cell">Item Name</th>
-                        <th class="table-header-cell">Category ID</th>
-                        <th class="table-header-cell">Supplier ID</th>
+                        <th class="table-header-cell">Category</th>
+                        <th class="table-header-cell">Supplier</th>
                         <th class="table-header-cell">Stock</th>
                         <th class="table-header-cell">Min Stock</th>
                         <th class="table-header-cell">Purchase Price</th>
@@ -54,8 +54,8 @@
                     <tr class="table-body-row">
                         <td class="table-cell-mono">{{ $item->formatted_id }}</td>
                         <td class="table-cell">{{ $item->nama_barang }}</td>
-                        <td class="table-cell-muted">{{ $item->kategori->formatted_id ?? '-' }}</td>
-                        <td class="table-cell-muted">{{ $item->supplier->formatted_id ?? '-' }}</td>
+                        <td class="table-cell-muted">{{ $item->kategori->nama_kategori ?? '-' }}</td>
+                        <td class="table-cell-muted">{{ $item->supplier->nama_supplier ?? '-' }}</td>
                         <td class="table-cell">{{ $item->stok }}</td>
                         <td class="table-cell-muted">{{ $item->min_stok }}</td>
                         <td class="table-cell-muted">Rp {{ number_format($item->harga, 0, ',', '.') }}</td>
@@ -63,10 +63,13 @@
                             @if(auth()->user()->role === 'admin')
                             <div class="action-buttons">
                                 <button onclick="openEditBarangModal({{ json_encode($item->id_barang) }}, {{ json_encode($item->nama_barang) }}, {{ json_encode($item->id_kategori) }}, {{ json_encode($item->id_supplier) }}, {{ json_encode($item->min_stok) }}, {{ json_encode($item->harga) }})" class="btn btn-sm btn-primary">Edit</button>
-                                <form action="{{ route('barang.destroy', $item->id_barang) }}" method="POST" class="contents" onsubmit="return confirm('Are you sure?')">
+                                <form id="delete-barang-{{ $item->id_barang }}" action="{{ route('barang.destroy', $item->id_barang) }}" method="POST" class="contents">
                                     @csrf
                                     <input type="hidden" name="_method" value="DELETE">
-                                    <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                                    <button type="button" class="btn btn-sm btn-danger"
+                                            onclick="confirmDelete('delete-barang-{{ $item->id_barang }}', {{ json_encode($item->nama_barang) }}, 'Item')">
+                                        Delete
+                                    </button>
                                 </form>
                             </div>
                             @else
