@@ -15,17 +15,6 @@
         </div>
     </div>
 
-    @if(session('success'))
-    <div class="alert alert-success">
-        {{ session('success') }}
-    </div>
-    @endif
-
-    @if(session('error'))
-    <div class="alert alert-error">
-        {{ session('error') }}
-    </div>
-    @endif
 
     <form method="GET" action="{{ route('supplier.index') }}" class="mb-4 flex flex-wrap justify-end items-center gap-2" data-live-search>
         <input type="text" name="search" value="{{ $search }}"

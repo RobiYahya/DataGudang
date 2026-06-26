@@ -8,9 +8,66 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/components.css') }}">
+    <!-- Select2 -->
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet">
+    <!-- jQuery (required by Select2) -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <!-- Select2 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
     <style>
-        * {
-            font-family: 'Poppins', sans-serif;
+        * { font-family: 'Poppins', sans-serif; }
+
+        /* ── Select2 styled to match form-input ─────────────────── */
+        .select2-container { width: 100% !important; }
+        .select2-container--default .select2-selection--single {
+            height: 42px;
+            border: 1px solid #d1d5db;
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            padding: 0 0.5rem;
+            background-color: #fff;
+        }
+        .select2-container--default .select2-selection--single
+            .select2-selection__rendered {
+            line-height: normal;
+            padding: 0 0.25rem;
+            color: #1f2937;
+            font-size: 0.875rem;
+        }
+        .select2-container--default .select2-selection--single
+            .select2-selection__placeholder { color: #9ca3af; }
+        .select2-container--default .select2-selection--single
+            .select2-selection__arrow { height: 42px; right: 8px; }
+        .select2-container--default.select2-container--open
+            .select2-selection--single {
+            border-color: #9333ea;
+            box-shadow: 0 0 0 3px rgba(147,51,234,.15);
+            outline: none;
+        }
+        .select2-dropdown {
+            border: 1px solid #d1d5db;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,.1);
+            font-size: 0.875rem;
+            z-index: 9999;
+        }
+        .select2-search--dropdown .select2-search__field {
+            border: 1px solid #d1d5db;
+            border-radius: 0.375rem;
+            padding: 0.375rem 0.5rem;
+            font-size: 0.875rem;
+        }
+        .select2-search--dropdown .select2-search__field:focus {
+            outline: none;
+            border-color: #9333ea;
+        }
+        .select2-container--default
+            .select2-results__option--highlighted.select2-results__option--selectable {
+            background-color: #9333ea;
+        }
+        .select2-container--default .select2-results__option {
+            padding: 0.5rem 0.75rem;
         }
     </style>
 </head>
@@ -64,6 +121,20 @@
             if (!modal) { console.error('Modal not found:', modalId); return; }
             modal.classList.remove('hidden');
             modal.style.display = 'flex';
+            // Initialize Select2 for item pickers inside this modal
+            if (window.jQuery) {
+                var $modal = jQuery('#' + modalId);
+                $modal.find('.s2-barang').each(function () {
+                    if (jQuery(this).data('select2')) {
+                        jQuery(this).select2('destroy');
+                    }
+                    jQuery(this).select2({
+                        dropdownParent: $modal,
+                        placeholder: '-- Select Item --',
+                        width: '100%'
+                    });
+                });
+            }
         }
 
         function closeModal(modalId) {
@@ -82,7 +153,7 @@
                 : '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>';
         }
 
-        // Tutup modal saat klik backdrop
+        // Close modal when clicking backdrop
         document.addEventListener('click', function(e) {
             if (e.target.classList.contains('modal-overlay')) {
                 e.target.classList.add('hidden');
@@ -90,7 +161,7 @@
             }
         });
 
-        // Tutup modal saat tekan Escape
+        // Close modal when pressing Escape
         document.addEventListener('keydown', function(e) {
             if (e.key === 'Escape') {
                 document.querySelectorAll('.modal-overlay:not(.hidden)').forEach(function(m) {
@@ -128,7 +199,7 @@
             });
         }
 
-        /** Tampilkan popup error */
+        /** Show error popup via SweetAlert2 */
         function showError(message) {
             Swal.fire({
                 icon: 'error',
@@ -138,7 +209,7 @@
             });
         }
 
-        /** Tampilkan toast sukses pojok kanan atas (auto-dismiss 3 detik) */
+        /** Show success toast (top-right, auto-dismiss after 3 s) */
         function showSuccess(message) {
             Swal.fire({
                 icon: 'success',
@@ -164,8 +235,7 @@
         @endif
 
         // ── Validation Error Handler ───────────────────────────────────────────
-        // Modal form  → buka kembali modal, inline error messages akan tampil di dalam form
-        // Non-modal   → tampilkan SweetAlert2 dengan daftar error
+        // Reopen modal on validation error; otherwise show SweetAlert2 error list
         @if($errors->any())
         @php
             $_modalId   = old('_modal_id');

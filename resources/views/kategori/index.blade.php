@@ -15,11 +15,7 @@
         </div>
     </div>
 
-    @if(session('error'))
-    <div class="alert alert-error">
-        {{ session('error') }}
-    </div>
-    @endif
+
 
     @if(session('error_pop'))
     <div id="modal-error-pop" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm transition-all duration-300">
@@ -49,11 +45,7 @@
     </div>
     @endif
 
-    @if(session('success'))
-    <div class="alert alert-success">
-        {{ session('success') }}
-    </div>
-    @endif
+
 
     <form method="GET" action="{{ route('kategori.index') }}" class="mb-4 flex flex-wrap justify-end items-center gap-2" data-live-search>
         <input type="text" name="search" value="{{ $search }}"
