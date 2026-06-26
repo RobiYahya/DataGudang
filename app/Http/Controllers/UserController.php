@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rules\Password;
 
 class UserController extends Controller
@@ -22,15 +23,20 @@ class UserController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate([
+        $validator = Validator::make($request->all(), [
             'nama'     => 'required|string|max:50',
             'email'    => 'required|string|email|max:50|unique:users,email',
             'role'     => 'required|in:admin,manager',
-            // BUG-015 Fix: Password rule lebih kuat — min 8 char, harus ada huruf dan angka
             'password' => ['required', 'confirmed', Password::min(8)->letters()->numbers()],
         ]);
 
-        // Step 1: create tanpa id_pegawai (belum ada id_user)
+        if ($validator->fails()) {
+            return redirect()->back()
+                ->withErrors($validator)
+                ->withInput();
+        }
+
+        // Step 1: create without id_pegawai (not yet assigned)
         $user = User::create([
             'nama'     => $request->nama,
             'email'    => $request->email,
@@ -38,7 +44,7 @@ class UserController extends Controller
             'password' => Hash::make($request->password),
         ]);
 
-        // Step 2: auto-generate id_pegawai dari id_user yang baru di-assign
+        // Step 2: auto-generate id_pegawai from newly assigned id_user
         $user->id_pegawai = 'EMP' . str_pad($user->id_user, 4, '0', STR_PAD_LEFT);
         $user->save();
 
@@ -57,16 +63,21 @@ class UserController extends Controller
             'role'  => 'required|in:admin,manager',
         ];
 
-        // Validate password together with other fields so update only runs if everything is valid
         if ($request->filled('password')) {
-            // BUG-015 Fix: Password rule lebih kuat
             $rules['password']              = ['required', 'confirmed', Password::min(8)->letters()->numbers()];
             $rules['password_confirmation'] = 'required';
         }
 
-        $validated = $request->validate($rules);
+        $validator = Validator::make($request->all(), $rules);
 
-        // id_pegawai tidak diubah setelah dibuat (immutable)
+        if ($validator->fails()) {
+            return redirect()->back()
+                ->withErrors($validator)
+                ->withInput();
+        }
+
+        $validated = $validator->validated();
+
         $data = [
             'nama'  => $validated['nama'],
             'email' => $validated['email'],

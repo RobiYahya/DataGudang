@@ -6,6 +6,7 @@ use App\Models\ActivityLog;
 use App\Models\BarangMasuk;
 use App\Models\BarangKeluar;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 
@@ -16,11 +17,15 @@ class ReportController extends Controller
      */
     public function preview(Request $request)
     {
-        $request->validate([
+        $validator = Validator::make($request->all(), [
             'start_date'  => 'required|date',
             'end_date'    => 'required|date|after_or_equal:start_date',
             'report_type' => 'required|in:barang_masuk,barang_keluar,data_edit,data_delete',
         ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
 
         $data = $this->getReportData($request->report_type, $request->start_date, $request->end_date);
 
@@ -67,12 +72,16 @@ class ReportController extends Controller
      */
     public function download(Request $request)
     {
-        $request->validate([
+        $validator = Validator::make($request->all(), [
             'start_date'  => 'required|date',
             'end_date'    => 'required|date|after_or_equal:start_date',
             'report_type' => 'required|in:barang_masuk,barang_keluar,data_edit,data_delete',
             'format'      => 'required|in:pdf,excel',
         ]);
+
+        if ($validator->fails()) {
+            return redirect()->back()->withErrors($validator)->withInput();
+        }
 
         $startDate  = $request->input('start_date');
         $endDate    = $request->input('end_date');

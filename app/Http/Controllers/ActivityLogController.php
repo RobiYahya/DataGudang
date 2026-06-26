@@ -21,7 +21,7 @@ class ActivityLogController extends Controller
             ->when($tanggal, fn($q) => $q->whereDate('tanggal', $tanggal))
             ->latest('tanggal')->paginate(10)->withQueryString();
 
-        // Parse item_id (e.g. "itm001") → numeric ID → lookup nama_barang
+        // Parse item_id (e.g. "itm001") to numeric ID, then lookup nama_barang
         $numericIds = $activityLogs
             ->filter(fn($log) => !empty($log->item_id))
             ->map(fn($log) => (int) preg_replace('/[^0-9]/', '', $log->item_id))

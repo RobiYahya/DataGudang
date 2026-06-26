@@ -13,7 +13,6 @@ class StockTransactionService
 
     public function store(Request $request): void
     {
-        // Delegasi sepenuhnya ke implementasi yang diinjeksikan
         $this->transaksi->store($request);
     }
 

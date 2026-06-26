@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-
 use App\Models\Barang;
 use App\Models\BarangMasuk;
 use App\Models\BarangKeluar;
@@ -15,23 +14,13 @@ class DashboardController extends Controller
     {
         $today = now()->toDateString();
 
-        // Data barang masuk hari ini
-        $barangMasukHariIni = BarangMasuk::whereDate('tanggal', $today)->sum('jumlah');
+        $barangMasukHariIni  = BarangMasuk::whereDate('tanggal', $today)->sum('jumlah');  // Incoming today
+        $barangKeluarHariIni = BarangKeluar::whereDate('tanggal', $today)->sum('jumlah'); // Outgoing today
+        $totalStok           = Barang::sum('stok');
+        $totalKategori       = Kategori::count();
+        $totalSupplier       = Supplier::count();
 
-        // Data barang keluar hari ini
-        $barangKeluarHariIni = BarangKeluar::whereDate('tanggal', $today)->sum('jumlah');
-
-        // Total stok semua barang
-        $totalStok = Barang::sum('stok');
-
-        // Total kategori
-        $totalKategori = Kategori::count();
-
-        // Total supplier
-        $totalSupplier = Supplier::count();
-
-        // Barang dengan stok di bawah atau sama dengan minimum stok
-        // Kolom yang benar adalah 'min_stok' (bukan 'minimum_stok')
+        // Items at or below minimum stock threshold
         $barangLowStock = Barang::with(['kategori', 'supplier'])
             ->whereColumn('stok', '<=', 'min_stok')
             ->get();

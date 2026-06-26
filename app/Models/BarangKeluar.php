@@ -12,7 +12,6 @@ class BarangKeluar extends Model
     protected $table = 'barang_keluar';
     protected $primaryKey = 'id_keluar';
 
-    // Sesuai kolom tabel barang_keluar di database
     protected $fillable = ['id_barang', 'id_user', 'jumlah', 'tanggal', 'deskripsi'];
 
     protected $appends = ['formatted_id'];

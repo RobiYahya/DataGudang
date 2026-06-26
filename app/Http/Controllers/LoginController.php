@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Validator;
 
 class LoginController extends Controller
 {
@@ -14,10 +15,18 @@ class LoginController extends Controller
 
     public function authenticate(Request $request)
     {
-        $credentials = $request->validate([
+        $validator = Validator::make($request->all(), [
             'id_pegawai' => 'required',
-            'password' => 'required',
+            'password'   => 'required',
         ]);
+
+        if ($validator->fails()) {
+            return back()
+                ->withErrors($validator)
+                ->withInput($request->only('id_pegawai'));
+        }
+
+        $credentials = $validator->validated();
 
         if (Auth::attempt(['id_pegawai' => $credentials['id_pegawai'], 'password' => $credentials['password']])) {
             $request->session()->regenerate();

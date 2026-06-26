@@ -10,7 +10,6 @@ use Illuminate\Support\Facades\DB;
 
 abstract class BaseStockTransaction implements StockTransactionInterface
 {
-
     public function store(Request $request): void
     {
         DB::transaction(function () use ($request) {
@@ -23,14 +22,8 @@ abstract class BaseStockTransaction implements StockTransactionInterface
                 throw new \Exception('Item not found. It may have been deleted.');
             }
 
-            $this->buatRecord(
-                $request->id_barang,
-                $request->jumlah,
-                $request->tanggal,
-                $request->deskripsi
-            );
-
-            $this->prosesStok($barang, $request->jumlah);
+            $this->createRecord($request->id_barang, $request->jumlah, $request->tanggal, $request->deskripsi);
+            $this->processStock($barang, $request->jumlah);
 
             ActivityLog::log(
                 $this->getLabel(),
@@ -44,26 +37,25 @@ abstract class BaseStockTransaction implements StockTransactionInterface
     public function update(array $validated, $transaction): void
     {
         DB::transaction(function () use ($validated, $transaction) {
-            $barangLama = Barang::withTrashed()
+            $oldItem = Barang::withTrashed()
                 ->where('id_barang', $transaction->id_barang)
                 ->lockForUpdate()
                 ->first();
 
-            // Kembalikan efek stok lama (polymorphisme)
-            if ($barangLama) {
-                $this->kembalikanStok($barangLama, $transaction->jumlah);
+            if ($oldItem) {
+                $this->revertStock($oldItem, $transaction->jumlah); // Undo previous stock effect
             }
 
-            $barangBaru = Barang::withTrashed()
+            $newItem = Barang::withTrashed()
                 ->where('id_barang', $validated['id_barang'])
                 ->lockForUpdate()
                 ->first();
 
-            if (!$barangBaru) {
+            if (!$newItem) {
                 throw new \Exception('Item not found. It may have been permanently deleted.');
             }
 
-            $this->validasiSebelumUpdate($barangBaru, $validated['jumlah']);
+            $this->validateBeforeUpdate($newItem, $validated['jumlah']);
 
             $transaction->update([
                 'id_barang' => $validated['id_barang'],
@@ -72,16 +64,14 @@ abstract class BaseStockTransaction implements StockTransactionInterface
                 'deskripsi' => $validated['deskripsi'],
             ]);
 
-            // Terapkan efek stok baru (polymorphisme)
-            $this->prosesStok($barangBaru, $validated['jumlah']);
+            $this->processStock($newItem, $validated['jumlah']); // Apply new stock effect
 
             ActivityLog::log(
                 'update',
                 'Updated ' . strtolower($this->getLogPrefix()) . ' item: '
-                    . $barangBaru->nama_barang
-                    . ' (' . $validated['jumlah'] . ' units)',
-                $barangBaru->id_kategori,
-                $barangBaru->formatted_id
+                    . $newItem->nama_barang . ' (' . $validated['jumlah'] . ' units)',
+                $newItem->id_kategori,
+                $newItem->formatted_id
             );
         });
     }
@@ -100,8 +90,7 @@ abstract class BaseStockTransaction implements StockTransactionInterface
                 ->first();
 
             if ($barang) {
-                // polymorphisme: kembalikanStok() berbeda untuk masuk/keluar
-                $this->kembalikanStok($barang, $jumlah);
+                $this->revertStock($barang, $jumlah);
 
                 ActivityLog::log(
                     'delete',
@@ -114,6 +103,6 @@ abstract class BaseStockTransaction implements StockTransactionInterface
         });
     }
 
-    protected function validasiSebelumUpdate(Barang $barang, int $jumlah): void
-    {}
+    // Override in subclass for pre-update validation (e.g. stock sufficiency check)
+    protected function validateBeforeUpdate(Barang $barang, int $jumlah): void {}
 }

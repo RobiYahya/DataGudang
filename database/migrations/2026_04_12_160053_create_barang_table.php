@@ -18,7 +18,7 @@ return new class extends Migration
             $table->unsignedBigInteger('id_supplier')->nullable();
             $table->unsignedInteger('stok')->default(0);     // unsigned: stok tidak bisa negatif
             $table->unsignedInteger('min_stok')->default(10); // unsigned: min stok tidak bisa negatif
-            $table->decimal('harga', 10, 2)->default(0.00);
+            $table->unsignedInteger('harga')->default(0);
             $table->timestamps();
             $table->softDeletes();
             // CATATAN: Tidak menggunakan DB-level UNIQUE pada nama_barang karena

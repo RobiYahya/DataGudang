@@ -9,7 +9,7 @@ class ActivityLog extends Model
 {
     use HasFactory;
 
-    // Sesuai tabel histori_aktivitas di database
+    // Maps to histori_aktivitas table
     protected $table = 'histori_aktivitas';
     protected $primaryKey = 'id_histori';
 
@@ -21,7 +21,7 @@ class ActivityLog extends Model
         'deskripsi',
     ];
 
-    // histori_aktivitas is an append-only audit log — no updated_at column
+    // Append-only audit log — uses 'tanggal' as created_at, no updated_at
     const CREATED_AT = 'tanggal';
     const UPDATED_AT = null;
 

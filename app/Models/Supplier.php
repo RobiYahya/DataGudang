@@ -9,7 +9,7 @@ class Supplier extends Model
     protected $table = 'supplier';
     protected $primaryKey = 'id_supplier';
 
-    // id_divisi dihapus — tabel divisi tidak ada di ERD & database
+    // Fields match supplier table columns
     protected $fillable = ['nama_supplier', 'divisi', 'kontak', 'no_telp', 'email', 'alamat'];
 
     protected $appends = ['formatted_id'];

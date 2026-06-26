@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Kategori;
 use App\Models\ActivityLog;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 
 class KategoriController extends Controller
 {
@@ -18,7 +19,7 @@ class KategoriController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate([
+        $validator = Validator::make($request->all(), [
             'nama_kategori' => [
                 'required',
                 'string',
@@ -26,8 +27,14 @@ class KategoriController extends Controller
                 'regex:/^[a-zA-Z\s]+$/',
             ],
         ], [
-            'nama_kategori.regex' => 'Kategori hanya boleh berisi huruf.',
+            'nama_kategori.regex' => 'Category name may only contain letters.',
         ]);
+
+        if ($validator->fails()) {
+            return redirect()->back()
+                ->withErrors($validator)
+                ->withInput();
+        }
 
         $namaKategori = strtolower(trim($request->nama_kategori));
         $exists = Kategori::where('nama_kategori', $namaKategori)->exists();
@@ -42,12 +49,12 @@ class KategoriController extends Controller
 
         ActivityLog::log('create', 'Added category: ' . $kategori->nama_kategori, $kategori->id_kategori);
 
-        return redirect()->route('kategori.index')->with('success', 'Category added successfully');
+        return redirect()->route('kategori.index')->with('success', 'Category added successfully.');
     }
 
     public function update(Request $request, Kategori $kategori)
     {
-        $request->validate([
+        $validator = Validator::make($request->all(), [
             'nama_kategori' => [
                 'required',
                 'string',
@@ -55,8 +62,14 @@ class KategoriController extends Controller
                 'regex:/^[a-zA-Z\s]+$/',
             ],
         ], [
-            'nama_kategori.regex' => 'Kategori hanya boleh berisi huruf.',
+            'nama_kategori.regex' => 'Category name may only contain letters.',
         ]);
+
+        if ($validator->fails()) {
+            return redirect()->back()
+                ->withErrors($validator)
+                ->withInput();
+        }
 
         $namaKategori = strtolower(trim($request->nama_kategori));
         $exists = Kategori::where('nama_kategori', $namaKategori)
@@ -73,7 +86,7 @@ class KategoriController extends Controller
 
         ActivityLog::log('update', 'Updated category: ' . $kategori->nama_kategori, $kategori->id_kategori);
 
-        return redirect()->route('kategori.index')->with('success', 'Category updated successfully');
+        return redirect()->route('kategori.index')->with('success', 'Category updated successfully.');
     }
 
     public function destroy(Kategori $kategori)
@@ -83,6 +96,6 @@ class KategoriController extends Controller
 
         ActivityLog::log('delete', 'Deleted category: ' . $nama);
 
-        return redirect()->route('kategori.index')->with('success', 'Category deleted successfully');
+        return redirect()->route('kategori.index')->with('success', 'Category deleted successfully.');
     }
 }

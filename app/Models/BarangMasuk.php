@@ -12,7 +12,6 @@ class BarangMasuk extends Model
     protected $table = 'barang_masuk';
     protected $primaryKey = 'id_masuk';
 
-    // Sesuai kolom tabel barang_masuk di database
     protected $fillable = ['id_barang', 'id_user', 'jumlah', 'tanggal', 'deskripsi'];
 
     protected $appends = ['formatted_id'];

@@ -13,17 +13,6 @@
         </div>
     </div>
 
-    @if(session('success'))
-    <div class="alert alert-success">
-        {{ session('success') }}
-    </div>
-    @endif
-
-    @if(session('error'))
-    <div class="alert alert-error">
-        {{ session('error') }}
-    </div>
-    @endif
 
     <form method="GET" action="{{ route('users.index') }}" class="mb-4 flex flex-wrap justify-end items-center gap-2" data-live-search>
         <input type="text" name="search" value="{{ $search }}"
@@ -42,7 +31,7 @@
                         <th class="table-header-cell">Email</th>
                         <th class="table-header-cell">Employee ID</th>
                         <th class="table-header-cell">Role</th>
-                        <th class="table-header-cell">Action</th>
+                        <th class="table-header-cell">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
