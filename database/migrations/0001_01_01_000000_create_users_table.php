@@ -14,8 +14,7 @@ return new class extends Migration
         Schema::create('users', function (Blueprint $table) {
             $table->bigIncrements('id_user');
             $table->string('nama', 50);
-            $table->string('email', 50)->unique();
-            $table->timestamp('email_verified_at')->nullable();
+            $table->string('email', 50)->nullable()->unique();
             $table->string('id_pegawai', 50)->nullable()->unique();
             $table->string('role', 50)->default('admin');
             $table->string('password');

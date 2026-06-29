@@ -14,44 +14,57 @@
                 @csrf
                 <input type="hidden" name="_method" value="PUT">
                 <input type="hidden" name="_modal_id" value="modal-supplier-edit">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div class="form-group md:col-span-2">
-                        <label for="edit_nama_supplier" class="form-label">Supplier Name</label>
-                        <input type="text" name="nama_supplier" id="edit_nama_supplier" class="form-input" required>
-                        @error('nama_supplier')
-                        <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
-                        @enderror
+
+                {{-- Section: Company Profile --}}
+                <p class="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-3">Company Profile</p>
+                <div class="form-group">
+                    <label for="edit_nama_supplier" class="form-label">Supplier Name</label>
+                    <input type="text" name="nama_supplier" id="edit_nama_supplier" class="form-input" required>
+                    @error('nama_supplier')
+                    <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+                <div class="form-group">
+                    <label for="edit_alamat_supplier" class="form-label">Address</label>
+                    <textarea name="alamat" id="edit_alamat_supplier" class="form-input" rows="3"
+                              placeholder="Enter supplier address"></textarea>
+                </div>
+
+                {{-- Section: Contact Information --}}
+                <p class="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-3 mt-4">Contact Information</p>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="form-group">
+                        <label for="edit_kontak_supplier" class="form-label">Contact Person</label>
+                        <input type="text" name="kontak" id="edit_kontak_supplier" class="form-input"
+                               placeholder="Enter contact person">
                     </div>
                     <div class="form-group">
                         <label for="edit_divisi_supplier" class="form-label">Division</label>
-                        <input type="text" name="divisi" id="edit_divisi_supplier" class="form-input" placeholder="Enter division">
+                        <input type="text" name="divisi" id="edit_divisi_supplier" class="form-input"
+                               placeholder="Enter division">
                         @error('divisi')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                         @enderror
                     </div>
                     <div class="form-group">
-                        <label for="edit_kontak_supplier" class="form-label">Contact Person</label>
-                        <input type="text" name="kontak" id="edit_kontak_supplier" class="form-input">
-                    </div>
-                    <div class="form-group">
-                        <label for="edit_telepon_supplier" class="form-label">Phone Number</label>
-                        <input type="text" name="no_telp" id="edit_telepon_supplier" class="form-input" required oninput="this.value = this.value.replace(/[^0-9]/g, '')" maxlength="13">
-                        @error('no_telp')
-                        <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
-                        @enderror
-                    </div>
-                    <div class="form-group">
                         <label for="edit_email_supplier" class="form-label">Email</label>
-                        <input type="email" name="email" id="edit_email_supplier" class="form-input" placeholder="Enter supplier email">
+                        <input type="email" name="email" id="edit_email_supplier" class="form-input"
+                               placeholder="Enter supplier email">
                         @error('email')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                         @enderror
                     </div>
-                    <div class="form-group md:col-span-2">
-                        <label for="edit_alamat_supplier" class="form-label">Address</label>
-                        <textarea name="alamat" id="edit_alamat_supplier" class="form-input" rows="3" placeholder="Enter supplier address"></textarea>
+                    <div class="form-group">
+                        <label for="edit_telepon_supplier" class="form-label">Phone Number</label>
+                        <input type="text" name="no_telp" id="edit_telepon_supplier" class="form-input"
+                               placeholder="10–13 digits" required
+                               oninput="this.value = this.value.replace(/[^0-9]/g, '')" maxlength="13">
+                        @error('no_telp')
+                        <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                        @enderror
                     </div>
                 </div>
+
                 <div class="modal-footer">
                     <button type="button" onclick="closeModal('modal-supplier-edit')" class="btn btn-secondary">Cancel</button>
                     <button type="submit" class="btn btn-primary">Update</button>

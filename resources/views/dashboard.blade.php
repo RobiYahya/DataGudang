@@ -132,6 +132,11 @@
                 </tbody>
             </table>
         </div>
+        @if($barangLowStock->hasPages())
+        <div class="mt-4">
+            {{ $barangLowStock->links() }}
+        </div>
+        @endif
     </div>
     @if(auth()->user()->role === 'manager')
     @include('components.modal_download_report')

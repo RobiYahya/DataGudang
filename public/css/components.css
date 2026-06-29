@@ -296,7 +296,9 @@
     max-width: 500px;
     width: 90%;
     max-height: 90vh;
-    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    overflow: visible;
 }
 
 .modal-header {
@@ -330,6 +332,16 @@
 
 .modal-body {
     padding: 1.5rem;
+    overflow-y: auto;
+    flex: 1;
+}
+
+/* Ensure select dropdowns render above modal overlay */
+select.form-input {
+    background-color: #ffffff;
+    cursor: pointer;
+    appearance: auto;
+    -webkit-appearance: auto;
 }
 
 .modal-footer {

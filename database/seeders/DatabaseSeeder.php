@@ -12,48 +12,30 @@ class DatabaseSeeder extends Seeder
     {
         $defaultPassword = Hash::make('Admin@1234');
 
-        // Super Admin
-        User::firstOrCreate(
-            ['id_pegawai' => 'SUP001'],
-            [
-                'nama'     => 'Super Admin',
-                'email'    => 'superadmin@magura.com',
-                'role'     => 'super_admin',
-                'password' => $defaultPassword,
-            ]
-        );
+        $users = [
+            ['nama' => 'Super Admin', 'email' => 'superadmin@magura.com', 'role' => 'super_admin'],
+            ['nama' => 'Shofi',       'email' => 'shofi@magura.com',       'role' => 'admin'],
+            ['nama' => 'Cahya',       'email' => 'cahya@magura.com',       'role' => 'admin'],
+            ['nama' => 'Robi',        'email' => 'robi@magura.com',        'role' => 'manager'],
+        ];
 
-        // Admin 1
-        User::firstOrCreate(
-            ['id_pegawai' => 'ADM001'],
-            [
-                'nama'     => 'Shofi',
-                'email'    => 'shofi@magura.com',
-                'role'     => 'admin',
-                'password' => $defaultPassword,
-            ]
-        );
+        foreach ($users as $data) {
+            // Skip if email already exists
+            if (User::where('email', $data['email'])->exists()) {
+                continue;
+            }
 
-        // Admin 2
-        User::firstOrCreate(
-            ['id_pegawai' => 'ADM002'],
-            [
-                'nama'     => 'Cahya',
-                'email'    => 'cahya@magura.com',
-                'role'     => 'admin',
+            // Create without id_pegawai first (same as UserController::store)
+            $user = User::create([
+                'nama'     => $data['nama'],
+                'email'    => $data['email'],
+                'role'     => $data['role'],
                 'password' => $defaultPassword,
-            ]
-        );
+            ]);
 
-        // Manager
-        User::firstOrCreate(
-            ['id_pegawai' => 'MGR001'],
-            [
-                'nama'     => 'Robi',
-                'email'    => 'robi@magura.com',
-                'role'     => 'manager',
-                'password' => $defaultPassword,
-            ]
-        );
+            // Auto-generate id_pegawai: EMP0001, EMP0002, etc.
+            $user->id_pegawai = 'EMP' . str_pad($user->id_user, 4, '0', STR_PAD_LEFT);
+            $user->save();
+        }
     }
 }

@@ -41,7 +41,6 @@ class KategoriController extends Controller
         if ($exists) {
             return redirect()->back()
                 ->withErrors(['nama_kategori' => 'This category already exists.'])
-                ->with('error_pop', 'Category "' . $namaKategori . '" already exists in the system.')
                 ->withInput();
         }
 
@@ -78,7 +77,6 @@ class KategoriController extends Controller
         if ($exists) {
             return redirect()->back()
                 ->withErrors(['nama_kategori' => 'This category already exists.'])
-                ->with('error_pop', 'Category "' . $namaKategori . '" already exists in the system.')
                 ->withInput();
         }
 

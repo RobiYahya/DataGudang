@@ -13,7 +13,6 @@
         </div>
     </div>
 
-
     <form method="GET" action="{{ route('users.index') }}" class="mb-4 flex flex-wrap justify-end items-center gap-2" data-live-search>
         <input type="text" name="search" value="{{ $search }}"
                placeholder="Search name, email, employee ID..." class="form-input max-w-sm">
@@ -26,21 +25,19 @@
             <table class="table">
                 <thead class="table-header">
                     <tr>
-                        <th class="table-header-cell">ID</th>
+                        <th class="table-header-cell">Employee ID</th>
                         <th class="table-header-cell">Name</th>
                         <th class="table-header-cell">Email</th>
-                        <th class="table-header-cell">Employee ID</th>
                         <th class="table-header-cell">Role</th>
                         <th class="table-header-cell">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
-                    @forelse($users as $index => $user)
+                    @forelse($users as $user)
                     <tr class="table-body-row">
-                        <td class="table-cell-mono">{{ $user->id_user }}</td>
+                        <td class="table-cell-mono">{{ $user->id_pegawai ?? '-' }}</td>
                         <td class="table-cell">{{ $user->nama }}</td>
-                        <td class="table-cell-muted">{{ $user->email }}</td>
-                        <td class="table-cell-muted">{{ $user->id_pegawai }}</td>
+                        <td class="table-cell-muted">{{ $user->email ?? '-' }}</td>
                         <td class="table-cell">
                             @if($user->role === 'admin')
                                 <span class="badge badge-primary">Admin</span>
@@ -50,7 +47,13 @@
                         </td>
                         <td class="table-cell">
                             <div class="action-buttons">
-                                <button onclick="openEditUserModal({{ json_encode($user->id_user) }}, {{ json_encode($user->nama) }}, {{ json_encode($user->email) }}, {{ json_encode($user->id_pegawai) }}, {{ json_encode($user->role) }})" class="btn btn-sm btn-primary">Edit</button>
+                                <button onclick="openEditUserModal(
+                                    {{ json_encode($user->id_user) }},
+                                    {{ json_encode($user->id_pegawai) }},
+                                    {{ json_encode($user->nama) }},
+                                    {{ json_encode($user->email) }},
+                                    {{ json_encode($user->role) }}
+                                )" class="btn btn-sm btn-primary">Edit</button>
                                 @if($user->id_user !== auth()->user()->id_user)
                                 <form id="delete-user-{{ $user->id_user }}" action="{{ route('users.destroy', $user->id_user) }}" method="POST" class="contents">
                                     @csrf
@@ -66,7 +69,7 @@
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="6" class="empty-state">No user data yet</td>
+                        <td colspan="5" class="empty-state">No user data yet</td>
                     </tr>
                     @endforelse
                 </tbody>
@@ -82,12 +85,14 @@
     @include('components.modal_user_edit')
 
     <script>
-    function openEditUserModal(id, name, email, idPegawai, role) {
+    function openEditUserModal(id, idPegawai, name, email, role) {
         document.getElementById('form-edit-user').action = '{{ route('users.update', ':id') }}'.replace(':id', id);
+        document.getElementById('edit_id_pegawai').value = idPegawai || '';
         document.getElementById('edit_name').value = name;
-        document.getElementById('edit_email').value = email;
-        document.getElementById('edit_id_pegawai').value = idPegawai;
+        document.getElementById('edit_email').value = email || '';
         document.getElementById('edit_role').value = role;
+        document.getElementById('edit_password').value = '';
+        document.getElementById('edit_password_confirmation').value = '';
         openModal('modal-user-edit');
     }
     </script>

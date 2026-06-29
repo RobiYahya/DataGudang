@@ -15,17 +15,6 @@
         </div>
     </div>
 
-    @if(session('success'))
-    <div class="alert alert-success">
-        {{ session('success') }}
-    </div>
-    @endif
-
-    @if(session('error'))
-    <div class="alert alert-error">
-        {{ session('error') }}
-    </div>
-    @endif
 
     <form method="GET" action="{{ route('barang_masuk.index') }}" class="mb-4 flex flex-wrap justify-end items-center gap-2" data-live-search>
         <input type="text" name="search" value="{{ $search }}"
@@ -66,7 +55,7 @@
                         <td class="table-cell">
                             @if(auth()->user()->role === 'admin')
                             @if($item->barang && $item->barang->trashed())
-                                {{-- Barang sudah dihapus: record ini read-only --}}
+                                {{-- Item deleted: this record is read-only --}}
                                 <span class="inline-flex items-center gap-1 text-xs text-gray-400 bg-gray-100 px-2 py-1 rounded-full">
                                     <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>

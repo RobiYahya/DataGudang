@@ -25,7 +25,7 @@ class UserController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'nama'     => 'required|string|max:50',
-            'email'    => 'required|string|email|max:50|unique:users,email',
+            'email'    => 'nullable|string|email|max:50|unique:users,email',
             'role'     => 'required|in:admin,manager',
             'password' => ['required', 'confirmed', Password::min(8)->letters()->numbers()],
         ]);
@@ -39,7 +39,7 @@ class UserController extends Controller
         // Step 1: create without id_pegawai (not yet assigned)
         $user = User::create([
             'nama'     => $request->nama,
-            'email'    => $request->email,
+            'email'    => $request->email ?: null,
             'role'     => $request->role,
             'password' => Hash::make($request->password),
         ]);
@@ -59,7 +59,7 @@ class UserController extends Controller
 
         $rules = [
             'nama'  => 'required|string|max:50',
-            'email' => 'required|string|email|max:50|unique:users,email,' . $user->id_user . ',id_user',
+            'email' => 'nullable|string|email|max:50|unique:users,email,' . $user->id_user . ',id_user',
             'role'  => 'required|in:admin,manager',
         ];
 
@@ -80,7 +80,7 @@ class UserController extends Controller
 
         $data = [
             'nama'  => $validated['nama'],
-            'email' => $validated['email'],
+            'email' => $request->email ?: null,
             'role'  => $validated['role'],
         ];
 
@@ -88,7 +88,14 @@ class UserController extends Controller
             $data['password'] = Hash::make($validated['password']);
         }
 
-        $user->update($data);
+        $user->fill($data);
+
+        // If nothing changed (no new password either), silently redirect
+        if (!$user->isDirty() && empty($validated['password'] ?? null)) {
+            return redirect()->route('users.index');
+        }
+
+        $user->save();
 
         return redirect()->route('users.index')->with('success', 'User updated successfully.');
     }
