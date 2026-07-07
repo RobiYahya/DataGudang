@@ -19,14 +19,13 @@
                     <div class="form-group">
                         <label class="form-label">Employee ID</label>
                         <input type="text" class="form-input bg-gray-100 cursor-not-allowed"
-                               placeholder="Auto-generated after save" disabled>
-                        <p class="text-xs text-gray-400 mt-1">Assigned automatically after save.</p>
+                               placeholder="Auto-generated" disabled>
                     </div>
                     <div class="form-group">
                         <label for="role" class="form-label">Role</label>
                         <select name="role" id="role" class="form-input" required>
-                            <option value="admin">Admin</option>
-                            <option value="manager">Manager</option>
+                            <option value="admin" {{ old('role') === 'admin' ? 'selected' : '' }}>Admin</option>
+                            <option value="manager" {{ old('role') === 'manager' ? 'selected' : '' }}>Manager</option>
                         </select>
                         @error('role')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
@@ -38,7 +37,7 @@
                 <div class="form-group">
                     <label for="name" class="form-label">Name</label>
                     <input type="text" name="nama" id="name" class="form-input"
-                           placeholder="Enter full name" required>
+                           placeholder="Enter full name" value="{{ old('nama') }}" required>
                     @error('nama')
                     <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                     @enderror
@@ -48,7 +47,7 @@
                 <div class="form-group">
                     <label for="email" class="form-label">Email</label>
                     <input type="email" name="email" id="email" class="form-input"
-                           placeholder="Enter email address">
+                           placeholder="Enter email address" value="{{ old('email') }}">
                     @error('email')
                     <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                     @enderror

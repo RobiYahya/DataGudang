@@ -23,11 +23,11 @@ class SupplierController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'nama_supplier' => 'required|string|max:50',
-            'divisi'        => 'nullable|string|max:50',
-            'kontak'        => 'nullable|string|max:50',
+            'divisi'        => 'required|string|max:50',
+            'kontak'        => 'required|string|max:50',
             'no_telp'       => 'required|digits_between:10,13',
-            'email'         => 'nullable|email|max:50',
-            'alamat'        => 'nullable|string|max:250',
+            'email'         => 'required|email|max:50',
+            'alamat'        => 'required|string|max:250',
         ], [
             'no_telp.required'       => 'Phone number is required.',
             'no_telp.digits_between' => 'Phone number must be 10–13 digits only.',
@@ -57,11 +57,11 @@ class SupplierController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'nama_supplier' => 'required|string|max:50',
-            'divisi'        => 'nullable|string|max:50',
-            'kontak'        => 'nullable|string|max:50',
+            'divisi'        => 'required|string|max:50',
+            'kontak'        => 'required|string|max:50',
             'no_telp'       => 'required|digits_between:10,13',
-            'email'         => 'nullable|email|max:50',
-            'alamat'        => 'nullable|string|max:250',
+            'email'         => 'required|email|max:50',
+            'alamat'        => 'required|string|max:250',
         ], [
             'no_telp.required'       => 'Phone number is required.',
             'no_telp.digits_between' => 'Phone number must be 10–13 digits only.',
@@ -73,7 +73,7 @@ class SupplierController extends Controller
                 ->withInput();
         }
 
-        $supplier->update([
+        $supplier->fill([
             'nama_supplier' => $request->nama_supplier,
             'divisi'        => $request->divisi,
             'kontak'        => $request->kontak,
@@ -82,6 +82,12 @@ class SupplierController extends Controller
             'alamat'        => $request->alamat,
         ]);
 
+        if (!$supplier->isDirty()) {
+            return redirect()->route('supplier.index');
+        }
+
+        $supplier->save();
+
         ActivityLog::log('update', 'Updated supplier: ' . $supplier->nama_supplier);
 
         return redirect()->route('supplier.index')->with('success', 'Supplier updated successfully.');
@@ -89,6 +95,12 @@ class SupplierController extends Controller
 
     public function destroy(Supplier $supplier)
     {
+        $count = $supplier->barang()->count();
+        if ($count > 0) {
+            return redirect()->route('supplier.index')
+                ->with('error', "Cannot delete supplier, {$count} item still use this supplier.");
+        }
+
         $nama = $supplier->nama_supplier;
         $supplier->delete();
 

@@ -27,7 +27,7 @@
                 <div class="form-group">
                     <label for="edit_alamat_supplier" class="form-label">Address</label>
                     <textarea name="alamat" id="edit_alamat_supplier" class="form-input" rows="3"
-                              placeholder="Enter supplier address"></textarea>
+                              placeholder="Enter supplier address" required></textarea>
                 </div>
 
                 {{-- Section: Contact Information --}}
@@ -36,12 +36,12 @@
                     <div class="form-group">
                         <label for="edit_kontak_supplier" class="form-label">Contact Person</label>
                         <input type="text" name="kontak" id="edit_kontak_supplier" class="form-input"
-                               placeholder="Enter contact person">
+                               placeholder="Enter contact person" autocomplete="off" required>
                     </div>
                     <div class="form-group">
                         <label for="edit_divisi_supplier" class="form-label">Division</label>
                         <input type="text" name="divisi" id="edit_divisi_supplier" class="form-input"
-                               placeholder="Enter division">
+                               placeholder="Enter division" autocomplete="off" required>
                         @error('divisi')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                         @enderror
@@ -49,7 +49,7 @@
                     <div class="form-group">
                         <label for="edit_email_supplier" class="form-label">Email</label>
                         <input type="email" name="email" id="edit_email_supplier" class="form-input"
-                               placeholder="Enter supplier email">
+                               placeholder="Enter supplier email" autocomplete="nope" required>
                         @error('email')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                         @enderror

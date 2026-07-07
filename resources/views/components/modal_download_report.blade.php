@@ -18,14 +18,17 @@
                 <!-- Report Type -->
                 <div class="flex flex-col min-w-[160px]">
                     <label class="text-xs font-semibold text-gray-500 mb-1.5 uppercase tracking-wider">Report Type</label>
-                    <select id="rpt-type" class="px-3 py-2.5 border-2 border-gray-200 rounded-lg text-sm text-gray-700 bg-white focus:border-purple-500 focus:ring-2 focus:ring-purple-200 outline-none transition-all cursor-pointer">
+                    <select id="rpt-type" onchange="rptToggleDates()" class="px-3 py-2.5 border-2 border-gray-200 rounded-lg text-sm text-gray-700 bg-white focus:border-purple-500 focus:ring-2 focus:ring-purple-200 outline-none transition-all cursor-pointer">
                         <option value="barang_masuk">Incoming Items</option>
                         <option value="barang_keluar">Outgoing Items</option>
                         <option value="data_edit">Data Edit History</option>
                         <option value="data_delete">Data Delete History</option>
+                        <option value="list_barang">Item List</option>
+                        <option value="list_supplier">Supplier List</option>
                     </select>
                 </div>
 
+                <div id="rpt-date-inputs" class="flex flex-wrap items-end gap-3">
                 <!-- Start Date -->
                 <div class="flex flex-col min-w-[140px]">
                     <label class="text-xs font-semibold text-gray-500 mb-1.5 uppercase tracking-wider">From Date</label>
@@ -36,6 +39,7 @@
                 <div class="flex flex-col min-w-[140px]">
                     <label class="text-xs font-semibold text-gray-500 mb-1.5 uppercase tracking-wider">To Date</label>
                     <input type="date" id="rpt-end" class="px-3 py-2.5 border-2 border-gray-200 rounded-lg text-sm text-gray-700 bg-white focus:border-purple-500 focus:ring-2 focus:ring-purple-200 outline-none transition-all">
+                </div>
                 </div>
 
                 <!-- Filter Button -->
@@ -71,6 +75,11 @@
             <div id="rpt-loading" class="flex flex-col items-center justify-center py-16" style="display: none;">
                 <div class="w-10 h-10 border-4 border-purple-200 border-t-purple-600 rounded-full animate-spin mb-4"></div>
                 <p class="text-sm text-gray-500">Loading data...</p>
+            </div>
+
+            <!-- Truncated Data Warning -->
+            <div id="rpt-truncated-warning" style="display:none;"
+                 class="mb-3 px-4 py-2 bg-yellow-50 border border-yellow-300 rounded-lg text-yellow-800 text-xs font-medium">
             </div>
 
             <!-- Table -->
@@ -144,6 +153,14 @@
     let sortCol = -1;
     let sortAsc = true;
 
+    const LIST_TYPES = ['list_barang', 'list_supplier'];
+
+    // Toggle date inputs visibility
+    window.rptToggleDates = function() {
+        const needsDates = !LIST_TYPES.includes(document.getElementById('rpt-type').value);
+        document.getElementById('rpt-date-inputs').style.display = needsDates ? '' : 'none';
+    };
+
     // Default dates
     document.addEventListener('DOMContentLoaded', function() {
         const now = new Date();
@@ -154,12 +171,15 @@
 
     // Filter button click
     window.filterReport = function() {
-        const type = document.getElementById('rpt-type').value;
+        const type  = document.getElementById('rpt-type').value;
         const start = document.getElementById('rpt-start').value;
-        const end = document.getElementById('rpt-end').value;
+        const end   = document.getElementById('rpt-end').value;
+        const needsDates = !LIST_TYPES.includes(type);
 
-        if (!start || !end) { alert('Please select both dates.'); return; }
-        if (start > end) { alert('Start date must be before end date.'); return; }
+        if (needsDates) {
+            if (!start || !end) { alert('Please select both dates.'); return; }
+            if (start > end) { alert('Start date must be before end date.'); return; }
+        }
 
         currentType = type;
 
@@ -171,7 +191,8 @@
         document.getElementById('rpt-footer').style.display = 'none';
         document.getElementById('rpt-search-row').style.display = 'none';
 
-        const url = `{{ route('reports.preview') }}?report_type=${type}&start_date=${start}&end_date=${end}`;
+        let url = `{{ route('reports.preview') }}?report_type=${type}`;
+        if (needsDates) url += `&start_date=${start}&end_date=${end}`;
 
         fetch(url, {
             headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }
@@ -191,11 +212,20 @@
             }
 
             // Set download form values
-            document.getElementById('rpt-dl-start').value = start;
-            document.getElementById('rpt-dl-end').value = end;
-            document.getElementById('rpt-dl-type').value = type;
+            document.getElementById('rpt-dl-start').value = needsDates ? start : '';
+            document.getElementById('rpt-dl-end').value   = needsDates ? end   : '';
+            document.getElementById('rpt-dl-type').value  = type;
 
             buildTable();
+
+            // Show truncated warning if data was capped
+            const truncWarning = document.getElementById('rpt-truncated-warning');
+            if (data.truncated) {
+                truncWarning.textContent = `⚠ Only the first ${data.max_rows.toLocaleString()} records are shown. Narrow your date range for complete data.`;
+                truncWarning.style.display = 'block';
+            } else {
+                truncWarning.style.display = 'none';
+            }
 
             document.getElementById('rpt-table-wrap').style.display = 'block';
             document.getElementById('rpt-footer').style.display = 'block';
@@ -220,6 +250,25 @@
                 { key: 'date',           label: 'Date' },
                 { key: 'user',           label: 'User' },
                 { key: 'description',    label: 'Description' },
+            ];
+        } else if (currentType === 'list_barang') {
+            return [
+                { key: 'item_id',   label: 'Item ID' },
+                { key: 'item_name', label: 'Item Name' },
+                { key: 'category',  label: 'Category' },
+                { key: 'supplier',  label: 'Supplier' },
+                { key: 'stock',     label: 'Stock' },
+                { key: 'min_stock', label: 'Min Stock' },
+                { key: 'price',     label: 'Price' },
+            ];
+        } else if (currentType === 'list_supplier') {
+            return [
+                { key: 'supplier_name', label: 'Supplier Name' },
+                { key: 'division',      label: 'Division' },
+                { key: 'contact',       label: 'Contact' },
+                { key: 'email',         label: 'Email' },
+                { key: 'phone',         label: 'Phone' },
+                { key: 'address',       label: 'Address' },
             ];
         } else {
             return [

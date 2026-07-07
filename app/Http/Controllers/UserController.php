@@ -14,9 +14,10 @@ class UserController extends Controller
     {
         $search = $request->input('search', '');
         $users = User::whereIn('role', ['admin', 'manager'])
-            ->when($search, fn($q) => $q->where('nama', 'like', "%{$search}%")
-                                        ->orWhere('email', 'like', "%{$search}%")
-                                        ->orWhere('id_pegawai', 'like', "%{$search}%"))
+            ->when($search, fn($q) => $q->where(fn($q2) => $q2
+                ->where('nama', 'like', "%{$search}%")
+                ->orWhere('email', 'like', "%{$search}%")
+                ->orWhere('id_pegawai', 'like', "%{$search}%")))
             ->orderBy('created_at', 'desc')->paginate(10)->withQueryString();
         return view('users.index', compact('users', 'search'));
     }

@@ -16,7 +16,11 @@ class BarangController extends Controller
     {
         $search = $request->input('search', '');
         $barang = Barang::with(['kategori', 'supplier'])
-            ->when($search, fn($q) => $q->where('nama_barang', 'like', "%{$search}%"))
+            ->when($search, fn($q) => $q
+                ->where('nama_barang', 'like', "%{$search}%")
+                ->orWhereHas('kategori', fn($q2) => $q2->where('nama_kategori', 'like', "%{$search}%"))
+                ->orWhereHas('supplier', fn($q2) => $q2->where('nama_supplier', 'like', "%{$search}%"))
+            )
             ->paginate(10)->withQueryString();
 
         $kategori = Kategori::orderBy('nama_kategori')->get();
@@ -93,13 +97,19 @@ class BarangController extends Controller
                 ->withInput();
         }
 
-        $barang->update([
+        $barang->fill([
             'nama_barang' => $nama,
             'id_kategori' => $request->id_kategori,
             'id_supplier' => $request->id_supplier,
             'min_stok'    => $request->min_stok,
             'harga'       => $request->harga,
         ]);
+
+        if (!$barang->isDirty()) {
+            return redirect()->route('barang.index');
+        }
+
+        $barang->save();
 
         ActivityLog::log('update', 'Updated item: ' . $barang->nama_barang, $barang->id_kategori, $barang->formatted_id);
 

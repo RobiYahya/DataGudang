@@ -4,71 +4,118 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'Magura')</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tailwind CSS Play CDN (dev-only; for production use Vite + npm build) -->
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/components.css') }}">
-    <!-- Select2 -->
-    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet">
-    <!-- jQuery (required by Select2) -->
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-    <!-- Select2 JS -->
-    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <!-- Tom Select -->
+    <link href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js"></script>
     <style>
         * { font-family: 'Poppins', sans-serif; }
 
-        /* ── Select2 styled to match form-input ─────────────────── */
-        .select2-container { width: 100% !important; }
-        .select2-container--default .select2-selection--single {
+        /* ── Tom Select — theme to match project palette ────────── */
+        .ts-wrapper { width: 100%; }
+
+        /* Control (visible field — also the search input) */
+        .ts-wrapper .ts-control {
+            border: 1.5px solid #d1d5db !important;
+            border-radius: 0.5rem !important;
+            background: #fff !important;
+            padding: 0 0.75rem !important;
+            min-height: 42px;
             height: 42px;
-            border: 1px solid #d1d5db;
-            border-radius: 0.5rem;
             display: flex;
             align-items: center;
-            padding: 0 0.5rem;
-            background-color: #fff;
+            box-shadow: none !important;
+            font-size: 0.875rem;
+            font-family: 'Poppins', sans-serif;
+            transition: border-color 0.15s, box-shadow 0.15s;
+            cursor: text;
         }
-        .select2-container--default .select2-selection--single
-            .select2-selection__rendered {
-            line-height: normal;
-            padding: 0 0.25rem;
+        .ts-wrapper.focus .ts-control {
+            border-color: #9333ea !important;
+            box-shadow: 0 0 0 3px rgba(147,51,234,.15) !important;
+            outline: none !important;
+        }
+        /* Search / typed input inside the field */
+        .ts-wrapper .ts-control > input {
+            font-family: 'Poppins', sans-serif !important;
+            font-size: 0.875rem !important;
+            color: #1f2937 !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            border: none !important;
+            outline: none !important;
+            background: transparent !important;
+            flex: 1;
+            min-width: 2px;
+            box-shadow: none !important;
+        }
+        .ts-wrapper .ts-control > input::placeholder { color: #9ca3af; }
+        /* Selected value text (single mode) */
+        .ts-wrapper .ts-control .item {
+            font-size: 0.875rem;
             color: #1f2937;
+            padding: 0;
+            margin: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        /* Multi: hide chips, show count via JS */
+        .ts-wrapper.multi .ts-control .item { display: none; }
+
+        /* Dropdown */
+        .ts-dropdown {
+            border: 1.5px solid #9333ea !important;
+            border-radius: 0.5rem !important;
+            box-shadow: 0 0 0 3px rgba(147,51,234,.15),
+                        0 8px 24px rgba(0,0,0,.1) !important;
+            font-family: 'Poppins', sans-serif;
             font-size: 0.875rem;
+            z-index: 99999 !important;
+            margin-top: 4px !important;
+            background: #fff;
         }
-        .select2-container--default .select2-selection--single
-            .select2-selection__placeholder { color: #9ca3af; }
-        .select2-container--default .select2-selection--single
-            .select2-selection__arrow { height: 42px; right: 8px; }
-        .select2-container--default.select2-container--open
-            .select2-selection--single {
-            border-color: #9333ea;
-            box-shadow: 0 0 0 3px rgba(147,51,234,.15);
-            outline: none;
-        }
-        .select2-dropdown {
-            border: 1px solid #d1d5db;
-            border-radius: 0.5rem;
-            box-shadow: 0 4px 6px -1px rgba(0,0,0,.1);
-            font-size: 0.875rem;
-            z-index: 9999;
-        }
-        .select2-search--dropdown .select2-search__field {
-            border: 1px solid #d1d5db;
-            border-radius: 0.375rem;
-            padding: 0.375rem 0.5rem;
-            font-size: 0.875rem;
-        }
-        .select2-search--dropdown .select2-search__field:focus {
-            outline: none;
-            border-color: #9333ea;
-        }
-        .select2-container--default
-            .select2-results__option--highlighted.select2-results__option--selectable {
-            background-color: #9333ea;
-        }
-        .select2-container--default .select2-results__option {
+        .ts-dropdown-content { max-height: 200px; overflow-y: auto; padding: 0; }
+
+        /* Options */
+        .ts-dropdown .ts-option, .ts-dropdown .option {
             padding: 0.5rem 0.75rem;
+            color: #1f2937;
+            cursor: pointer;
         }
+        .ts-dropdown .ts-option.active, .ts-dropdown .option.active {
+            background-color: #9333ea !important;
+            color: #fff !important;
+        }
+        .ts-dropdown .ts-option.selected, .ts-dropdown .option.selected {
+            background-color: rgba(147,51,234,.08);
+        }
+        .ts-dropdown .ts-option.selected.active {
+            background-color: #7e22ce !important;
+            color: #fff !important;
+        }
+        .no-results {
+            padding: 0.5rem 0.75rem;
+            color: #6b7280;
+            font-style: italic;
+        }
+
+        /* Optgroup label */
+        .ts-dropdown .ts-optgroup-header, .ts-dropdown .optgroup-header {
+            font-weight: 700;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #6b7280;
+            padding: 0.5rem 0.75rem 0.25rem;
+            pointer-events: none;
+            cursor: default;
+        }
+        .ts-dropdown .optgroup .ts-option { padding-left: 1.25rem; }
     </style>
 </head>
 <body class="min-h-screen bg-gray-100 overflow-x-hidden">
@@ -121,25 +168,80 @@
             if (!modal) { console.error('Modal not found:', modalId); return; }
             modal.classList.remove('hidden');
             modal.style.display = 'flex';
-            // Initialize Select2 for item pickers inside this modal
-            if (window.jQuery) {
-                var $modal = jQuery('#' + modalId);
-                $modal.find('.s2-barang').each(function () {
-                    if (jQuery(this).data('select2')) {
-                        jQuery(this).select2('destroy');
+
+            // Initialize Tom Select for single-select item pickers
+            modal.querySelectorAll('.s2-barang').forEach(function(el) {
+                if (el.tomselect) { el.tomselect.destroy(); }
+                new TomSelect(el, {
+                    create: false,
+                    allowEmptyOption: false,
+                    placeholder: '-- Select Item --',
+                    searchField: ['text'],
+                    render: {
+                        no_results: function(data, escape) {
+                            return '<div class="no-results">No results for "' + escape(data.input) + '"</div>';
+                        }
                     }
-                    jQuery(this).select2({
-                        dropdownParent: $modal,
-                        placeholder: '-- Select Item --',
-                        width: '100%'
-                    });
                 });
-            }
+            });
+
+            // Initialize Tom Select for generic selects (category, supplier, etc.)
+            modal.querySelectorAll('.ts-select').forEach(function(el) {
+                if (el.tomselect) { el.tomselect.destroy(); }
+                var placeholder = el.dataset.placeholder || '-- Select --';
+                new TomSelect(el, {
+                    create: false,
+                    allowEmptyOption: false,
+                    placeholder: placeholder,
+                    searchField: ['text'],
+                    render: {
+                        no_results: function(data, escape) {
+                            return '<div class="no-results">No results for "' + escape(data.input) + '"</div>';
+                        }
+                    }
+                });
+            });
+
+            // Initialize Tom Select for multi-select
+            modal.querySelectorAll('.s2-multi').forEach(function(el) {
+                if (el.tomselect) { el.tomselect.destroy(); }
+                var placeholder = el.dataset.placeholder || '-- Select --';
+                var ts = new TomSelect(el, {
+                    create: false,
+                    plugins: ['no_backspace_delete'],
+                    placeholder: placeholder,
+                    searchField: ['text'],
+                    closeAfterSelect: false,
+                    render: {
+                        no_results: function(data, escape) {
+                            return '<div class="no-results">No results found.</div>';
+                        }
+                    },
+                    onChange: function(values) {
+                        var count = Array.isArray(values) ? values.length : 0;
+                        var ctrl  = ts.control;
+                        var hint  = ctrl.querySelector('.ts-count-hint');
+                        if (!hint) {
+                            hint = document.createElement('span');
+                            hint.className = 'ts-count-hint item';
+                            ctrl.appendChild(hint);
+                        }
+                        hint.textContent = count === 0
+                            ? placeholder
+                            : count + ' item' + (count > 1 ? 's' : '') + ' selected';
+                        hint.style.color = count === 0 ? '#9ca3af' : '#1f2937';
+                    }
+                });
+            });
         }
 
         function closeModal(modalId) {
             const modal = document.getElementById(modalId);
             if (!modal) return;
+            // Destroy Tom Select instances to free resources
+            modal.querySelectorAll('.s2-barang, .ts-select, .s2-multi').forEach(function(el) {
+                if (el.tomselect) { el.tomselect.destroy(); }
+            });
             modal.classList.add('hidden');
             modal.style.display = 'none';
         }
@@ -153,12 +255,16 @@
                 : '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>';
         }
 
-        // Close modal when clicking backdrop
+        // Close modal when clicking backdrop — guarded against Chrome autofill synthetic clicks
+        let _mouseDownOnBackdrop = false;
+        document.addEventListener('mousedown', function(e) {
+            _mouseDownOnBackdrop = e.target.classList.contains('modal-overlay');
+        });
         document.addEventListener('click', function(e) {
-            if (e.target.classList.contains('modal-overlay')) {
-                e.target.classList.add('hidden');
-                e.target.style.display = 'none';
+            if (_mouseDownOnBackdrop && e.target.classList.contains('modal-overlay')) {
+                closeModal(e.target.id);
             }
+            _mouseDownOnBackdrop = false;
         });
 
         // Close modal when pressing Escape
@@ -312,5 +418,16 @@
             });
         })();
     </script>
+
+    {{-- Auto-reopen modal after validation failure --}}
+    @if(old('_modal_id'))
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            if (typeof openModal === 'function') {
+                openModal('{{ old("_modal_id") }}');
+            }
+        });
+    </script>
+    @endif
 </body>
 </html>

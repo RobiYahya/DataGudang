@@ -24,18 +24,21 @@
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div class="form-group">
                             <label for="nama_barang" class="form-label">Item Name</label>
-                            <input type="text" name="nama_barang" id="nama_barang" class="form-input" placeholder="Enter item name" required>
+                            <input type="text" name="nama_barang" id="nama_barang" class="form-input" placeholder="Enter item name" value="{{ old('nama_barang') }}" required>
                             @error('nama_barang')
                             <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                             @enderror
                         </div>
                         <div class="form-group">
                             <label for="kategori_barang" class="form-label">Category</label>
-                            <select name="id_kategori" id="kategori_barang" class="form-input" required>
+                            <select name="id_kategori" id="kategori_barang"
+                                    class="ts-select w-full"
+                                    data-placeholder="Select Category"
+                                    required>
                                 <option value="">Select Category</option>
                                 @if(isset($kategori))
                                     @foreach($kategori as $k)
-                                    <option value="{{ $k->id_kategori }}">{{ $k->nama_kategori }}</option>
+                                    <option value="{{ $k->id_kategori }}" {{ old('id_kategori') == $k->id_kategori ? 'selected' : '' }}>{{ $k->nama_kategori }}</option>
                                     @endforeach
                                 @endif
                             </select>
@@ -45,11 +48,14 @@
                         </div>
                         <div class="form-group">
                             <label for="supplier_barang" class="form-label">Supplier</label>
-                            <select name="id_supplier" id="supplier_barang" class="form-input" required>
+                            <select name="id_supplier" id="supplier_barang"
+                                    class="ts-select w-full"
+                                    data-placeholder="Select Supplier"
+                                    required>
                                 <option value="">Select Supplier</option>
                                 @if(isset($supplier))
                                     @foreach($supplier as $s)
-                                    <option value="{{ $s->id_supplier }}">{{ $s->nama_supplier }}</option>
+                                    <option value="{{ $s->id_supplier }}" {{ old('id_supplier') == $s->id_supplier ? 'selected' : '' }}>{{ $s->nama_supplier }}</option>
                                     @endforeach
                                 @endif
                             </select>
@@ -59,14 +65,14 @@
                         </div>
                         <div class="form-group">
                             <label for="stok_barang" class="form-label">Stock</label>
-                            <input type="number" name="stok" id="stok_barang" value="0" min="0" class="form-input" required>
+                            <input type="number" name="stok" id="stok_barang" value="{{ old('stok', 0) }}" min="0" class="form-input" required>
                             @error('stok')
                             <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                             @enderror
                         </div>
                         <div class="form-group">
                             <label for="minimum_stok_barang" class="form-label">Minimum Stock</label>
-                            <input type="number" name="min_stok" id="minimum_stok_barang" value="10" min="0" class="form-input" required>
+                            <input type="number" name="min_stok" id="minimum_stok_barang" value="{{ old('min_stok', 10) }}" min="0" class="form-input" required>
                             @error('min_stok')
                             <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                             @enderror
@@ -75,7 +81,7 @@
                             <label for="harga_beli_barang" class="form-label">Purchase Price</label>
                             <div class="relative">
                                 <span class="absolute left-3 inset-y-0 flex items-center pointer-events-none text-gray-500 text-sm font-medium">Rp</span>
-                                <input type="number" name="harga" id="harga_beli_barang" class="form-input pl-10" placeholder="0" min="0" required>
+                                <input type="number" name="harga" id="harga_beli_barang" class="form-input pl-10" placeholder="0" value="{{ old('harga') }}" min="0" required>
                             </div>
                             @error('harga')
                             <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
@@ -99,7 +105,10 @@
                         </div>
                         <div class="form-group">
                             <label for="edit_kategori_barang" class="form-label">Category</label>
-                            <select name="id_kategori" id="edit_kategori_barang" class="form-input" required>
+                            <select name="id_kategori" id="edit_kategori_barang"
+                                    class="ts-select w-full"
+                                    data-placeholder="Select Category"
+                                    required>
                                 <option value="">Select Category</option>
                                 @if(isset($kategori))
                                     @foreach($kategori as $k)
@@ -110,7 +119,10 @@
                         </div>
                         <div class="form-group">
                             <label for="edit_supplier_barang" class="form-label">Supplier</label>
-                            <select name="id_supplier" id="edit_supplier_barang" class="form-input" required>
+                            <select name="id_supplier" id="edit_supplier_barang"
+                                    class="ts-select w-full"
+                                    data-placeholder="Select Supplier"
+                                    required>
                                 <option value="">Select Supplier</option>
                                 @if(isset($supplier))
                                     @foreach($supplier as $s)

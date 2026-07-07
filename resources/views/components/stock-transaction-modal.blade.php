@@ -57,7 +57,7 @@
                                         required>
                                     <option value="">-- Select Item --</option>
                                     @foreach($barang as $b)
-                                    <option value="{{ $b->id_barang }}">
+                                    <option value="{{ $b->id_barang }}" {{ old('id_barang') == $b->id_barang ? 'selected' : '' }}>
                                         {{ $b->nama_barang }} (Stock: {{ $b->stok }})
                                     </option>
                                     @endforeach
@@ -69,7 +69,9 @@
                             <div class="form-group">
                                 <label for="{{ $jumlahId }}" class="form-label">Quantity</label>
                                 <input type="number" name="jumlah" id="{{ $jumlahId }}"
-                                       value="1" min="1" class="form-input" required>
+                                       value="{{ old('jumlah', 1) }}" min="1" class="form-input" required
+                                       oninvalid="this.setCustomValidity('Value can\'t be negative or zero.')"
+                                       oninput="this.setCustomValidity('')">
                                 @error('jumlah')
                                 <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                                 @enderror
@@ -82,7 +84,7 @@
                             <textarea name="deskripsi" id="{{ $keteranganId }}"
                                       class="form-input resize-none"
                                       rows="4"
-                                      placeholder="Enter description (optional)"></textarea>
+                                      placeholder="Enter description (optional)">{{ old('deskripsi') }}</textarea>
                             @error('deskripsi')
                             <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                             @enderror
@@ -129,7 +131,9 @@
                             <div class="form-group">
                                 <label for="{{ $jumlahId }}" class="form-label">Quantity</label>
                                 <input type="number" name="jumlah" id="{{ $jumlahId }}"
-                                       min="1" class="form-input" required>
+                                       min="1" class="form-input" required
+                                       oninvalid="this.setCustomValidity('Value can\'t be negative or zero.')"
+                                       oninput="this.setCustomValidity('')">
                             </div>
                         </div>
 

@@ -68,7 +68,7 @@
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="7" class="empty-state">No supplier data yet</td>
+                        <td colspan="8" class="empty-state">No supplier data yet</td>
                     </tr>
                     @endforelse
                 </tbody>

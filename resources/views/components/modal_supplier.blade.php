@@ -10,7 +10,7 @@
             </button>
         </div>
         <div class="modal-body">
-            <form action="{{ route('supplier.store') }}" method="POST">
+            <form action="{{ route('supplier.store') }}" method="POST" autocomplete="off">
                 @csrf
                 <input type="hidden" name="_modal_id" value="modal-supplier">
 
@@ -19,7 +19,8 @@
                 <div class="form-group">
                     <label for="nama_supplier" class="form-label">Supplier Name</label>
                     <input type="text" name="nama_supplier" id="nama_supplier" class="form-input"
-                           placeholder="Enter supplier name" required>
+                           placeholder="Enter supplier name" autocomplete="off"
+                           value="{{ old('nama_supplier') }}" required>
                     @error('nama_supplier')
                     <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                     @enderror
@@ -27,7 +28,7 @@
                 <div class="form-group">
                     <label for="alamat_supplier" class="form-label">Address</label>
                     <textarea name="alamat" id="alamat_supplier" class="form-input" rows="3"
-                              placeholder="Enter supplier address"></textarea>
+                              placeholder="Enter supplier address" required>{{ old('alamat') }}</textarea>
                     @error('alamat')
                     <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                     @enderror
@@ -39,7 +40,8 @@
                     <div class="form-group">
                         <label for="kontak_supplier" class="form-label">Contact Person</label>
                         <input type="text" name="kontak" id="kontak_supplier" class="form-input"
-                               placeholder="Enter contact person">
+                               placeholder="Enter contact person" autocomplete="off"
+                               value="{{ old('kontak') }}" required>
                         @error('kontak')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                         @enderror
@@ -47,7 +49,8 @@
                     <div class="form-group">
                         <label for="divisi_supplier" class="form-label">Division</label>
                         <input type="text" name="divisi" id="divisi_supplier" class="form-input"
-                               placeholder="Enter division">
+                               placeholder="Enter division" autocomplete="off"
+                               value="{{ old('divisi') }}" required>
                         @error('divisi')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                         @enderror
@@ -55,7 +58,8 @@
                     <div class="form-group">
                         <label for="email_supplier" class="form-label">Email</label>
                         <input type="email" name="email" id="email_supplier" class="form-input"
-                               placeholder="Enter supplier email">
+                               placeholder="Enter supplier email" autocomplete="nope"
+                               value="{{ old('email') }}" required>
                         @error('email')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                         @enderror
@@ -64,6 +68,7 @@
                         <label for="telepon_supplier" class="form-label">Phone Number</label>
                         <input type="text" name="no_telp" id="telepon_supplier" class="form-input"
                                placeholder="10–13 digits" required
+                               value="{{ old('no_telp') }}"
                                oninput="this.value = this.value.replace(/[^0-9]/g, '')" maxlength="13">
                         @error('no_telp')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>

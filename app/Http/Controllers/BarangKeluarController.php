@@ -19,9 +19,11 @@ class BarangKeluarController extends Controller
     {
         $search  = $request->input('search', '');
         $tanggal = $request->input('tanggal', '');
-        $barangKeluar = BarangKeluar::with('barang')
-            ->when($search, fn($q) => $q->where('deskripsi', 'like', "%{$search}%")
-                                        ->orWhereHas('barang', fn($q2) => $q2->withTrashed()->where('nama_barang', 'like', "%{$search}%")))
+        $barangKeluar = BarangKeluar::with(['barang', 'user'])
+            ->when($search, fn($q) => $q->where(function ($inner) use ($search) {
+                $inner->where('deskripsi', 'like', "%{$search}%")
+                      ->orWhereHas('barang', fn($q2) => $q2->withTrashed()->where('nama_barang', 'like', "%{$search}%"));
+            }))
             ->when($tanggal, fn($q) => $q->whereDate('tanggal', $tanggal))
             ->latest()->paginate(10)->withQueryString();
 
@@ -36,9 +38,12 @@ class BarangKeluarController extends Controller
                 'required',
                 Rule::exists('barang', 'id_barang')->whereNull('deleted_at'),
             ],
-            'jumlah'    => 'required|integer|min:1',
+            'jumlah'    => 'required|integer|min:1|max:4294967295',
             'tanggal'   => 'required|date',
             'deskripsi' => 'nullable|string|max:255',
+        ], [
+            'jumlah.min' => "Value can't be negative or zero.",
+            'jumlah.max' => 'Quantity is too large.',
         ]);
 
         if ($validator->fails()) {
@@ -55,7 +60,7 @@ class BarangKeluarController extends Controller
                 ->with('error', 'Failed to save record. Please check your input and try again.')
                 ->withInput();
         } catch (\Exception $e) {
-            return redirect()->back()->with('error', $e->getMessage())->withInput();
+            return redirect()->back()->with('error', 'An unexpected error occurred. Please try again.')->withInput();
         }
     }
 
@@ -71,9 +76,12 @@ class BarangKeluarController extends Controller
                     return $query->whereNull('deleted_at');
                 }),
             ],
-            'jumlah'    => 'required|integer|min:1',
+            'jumlah'    => 'required|integer|min:1|max:4294967295',
             'tanggal'   => 'required|date',
             'deskripsi' => 'nullable|string|max:255',
+        ], [
+            'jumlah.min' => "Value can't be negative or zero.",
+            'jumlah.max' => 'Quantity is too large.',
         ]);
 
         if ($validator->fails()) {
@@ -90,7 +98,7 @@ class BarangKeluarController extends Controller
                 ->with('error', 'Failed to update record. Please check your input and try again.')
                 ->withInput();
         } catch (\Exception $e) {
-            return redirect()->back()->with('error', $e->getMessage())->withInput();
+            return redirect()->back()->with('error', 'An unexpected error occurred. Please try again.')->withInput();
         }
     }
 
@@ -100,7 +108,7 @@ class BarangKeluarController extends Controller
             $this->service->destroy($barangKeluar);
             return redirect()->route('barang_keluar.index')->with('success', 'Outgoing stock record deleted successfully.');
         } catch (\Exception $e) {
-            return redirect()->back()->with('error', 'Error: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'An unexpected error occurred. Please try again.');
         }
     }
 }

@@ -36,8 +36,8 @@ class KategoriController extends Controller
                 ->withInput();
         }
 
-        $namaKategori = strtolower(trim($request->nama_kategori));
-        $exists = Kategori::where('nama_kategori', $namaKategori)->exists();
+        $namaKategori = ucwords(strtolower(trim($request->nama_kategori)));
+        $exists = Kategori::whereRaw('LOWER(nama_kategori) = ?', [strtolower($namaKategori)])->exists();
         if ($exists) {
             return redirect()->back()
                 ->withErrors(['nama_kategori' => 'This category already exists.'])
@@ -70,8 +70,8 @@ class KategoriController extends Controller
                 ->withInput();
         }
 
-        $namaKategori = strtolower(trim($request->nama_kategori));
-        $exists = Kategori::where('nama_kategori', $namaKategori)
+        $namaKategori = ucwords(strtolower(trim($request->nama_kategori)));
+        $exists = Kategori::whereRaw('LOWER(nama_kategori) = ?', [strtolower($namaKategori)])
             ->where('id_kategori', '!=', $kategori->id_kategori)
             ->exists();
         if ($exists) {
@@ -80,7 +80,13 @@ class KategoriController extends Controller
                 ->withInput();
         }
 
-        $kategori->update(['nama_kategori' => $namaKategori]);
+        $kategori->fill(['nama_kategori' => $namaKategori]);
+
+        if (!$kategori->isDirty()) {
+            return redirect()->route('kategori.index');
+        }
+
+        $kategori->save();
 
         ActivityLog::log('update', 'Updated category: ' . $kategori->nama_kategori, $kategori->id_kategori);
 
@@ -89,6 +95,12 @@ class KategoriController extends Controller
 
     public function destroy(Kategori $kategori)
     {
+        $count = $kategori->barang()->count();
+        if ($count > 0) {
+            return redirect()->route('kategori.index')
+                ->with('error', "Cannot delete category, {$count} item still use this category.");
+        }
+
         $nama = $kategori->nama_kategori;
         $kategori->delete();
 
