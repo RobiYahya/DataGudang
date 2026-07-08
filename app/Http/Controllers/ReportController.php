@@ -73,8 +73,8 @@ class ReportController extends Controller
                     'date'        => $item->tanggal ? Carbon::parse($item->tanggal)->format('d/m/Y H:i') : '-',
                     'user'        => $item->user?->nama ?? 'Unknown',
                     'action'      => $aksi,
-                    'item_name'   => $item->item_id ?? '-',
-                    'category_id' => $kategoriId,
+                    'item_name'   => $item->resolved_item_name ?? '-',
+                    'category_id' => $item->kategori?->nama_kategori ?? '-',
                     'description' => $item->deskripsi ?? '-',
                 ];
             }
@@ -153,14 +153,16 @@ class ReportController extends Controller
                     ->orderBy('tanggal', 'desc')->limit($limit)->get();
 
             case 'data_edit':
-                return ActivityLog::where('aksi', 'update')
+                $logs = ActivityLog::where('aksi', 'update')
                     ->whereBetween('tanggal', [$startDate . ' 00:00:00', $endDate . ' 23:59:59'])
                     ->with(['user', 'kategori'])->orderBy('tanggal', 'desc')->limit($limit)->get();
+                return $this->attachItemNames($logs);
 
             case 'data_delete':
-                return ActivityLog::where('aksi', 'delete')
+                $logs = ActivityLog::where('aksi', 'delete')
                     ->whereBetween('tanggal', [$startDate . ' 00:00:00', $endDate . ' 23:59:59'])
                     ->with(['user', 'kategori'])->orderBy('tanggal', 'desc')->limit($limit)->get();
+                return $this->attachItemNames($logs);
 
             case 'list_barang':
                 return Barang::with(['kategori', 'supplier'])->orderBy('nama_barang')->limit($limit)->get();
@@ -186,6 +188,32 @@ class ReportController extends Controller
             'barang_keluar' => 'Outgoing',
             default         => ucfirst($aksi),
         };
+    }
+
+    /**
+     * Batch-resolve "itm{id}" item_ids to actual item names.
+     * Attaches resolved_item_name to each ActivityLog model.
+     */
+    private function attachItemNames($logs)
+    {
+        $numericIds = $logs
+            ->filter(fn($log) => !empty($log->item_id) && preg_match('/^itm(\d+)$/i', $log->item_id))
+            ->map(function ($log) {
+                preg_match('/^itm(\d+)$/i', $log->item_id, $m);
+                return (int) $m[1];
+            })->filter()->unique()->values();
+
+        $barangMap = $numericIds->isNotEmpty()
+            ? Barang::withTrashed()->whereIn('id_barang', $numericIds)->pluck('nama_barang', 'id_barang')
+            : collect();
+
+        return $logs->each(function ($log) use ($barangMap) {
+            if (!empty($log->item_id) && preg_match('/^itm(\d+)$/i', $log->item_id, $m)) {
+                $log->resolved_item_name = $barangMap[(int) $m[1]] ?? $log->item_id;
+            } else {
+                $log->resolved_item_name = '-';
+            }
+        });
     }
 
     /**
@@ -319,8 +347,8 @@ class ReportController extends Controller
         $headers = [
             'barang_masuk'  => '<tr><th>Transaction ID</th><th>Item ID</th><th>Item Name</th><th>Quantity</th><th>Date</th><th>Description</th><th>User</th></tr>',
             'barang_keluar' => '<tr><th>Transaction ID</th><th>Item ID</th><th>Item Name</th><th>Quantity</th><th>Date</th><th>Description</th><th>User</th></tr>',
-            'data_edit'     => '<tr><th>Date</th><th>User</th><th>Action</th><th>Item Name</th><th>Category ID</th><th>Description</th></tr>',
-            'data_delete'   => '<tr><th>Date</th><th>User</th><th>Action</th><th>Item Name</th><th>Category ID</th><th>Description</th></tr>',
+            'data_edit'     => '<tr><th>Date</th><th>User</th><th>Action</th><th>Item Name</th><th>Category</th><th>Description</th></tr>',
+            'data_delete'   => '<tr><th>Date</th><th>User</th><th>Action</th><th>Item Name</th><th>Category</th><th>Description</th></tr>',
             'list_barang'   => '<tr><th>Item ID</th><th>Item Name</th><th>Category</th><th>Supplier</th><th>Stock</th><th>Min Stock</th><th>Price</th></tr>',
             'list_supplier' => '<tr><th>Supplier Name</th><th>Division</th><th>Contact</th><th>Email</th><th>Phone</th><th>Address</th></tr>',
         ];
@@ -370,8 +398,8 @@ class ReportController extends Controller
                     <td>' . $h($formattedDate) . '</td>
                     <td>' . $h($item->user?->nama ?? 'Unknown') . '</td>
                     <td>' . $h($aksi) . '</td>
-                    <td>' . $h($item->item_id ?? '-') . '</td>
-                    <td>' . $h($kategoriId) . '</td>
+                    <td>' . $h($item->resolved_item_name ?? '-') . '</td>
+                    <td>' . $h($item->kategori?->nama_kategori ?? '-') . '</td>
                     <td>' . $h($item->deskripsi ?? '-') . '</td>
                 </tr>';
 
@@ -409,8 +437,8 @@ class ReportController extends Controller
         $headers = [
             'barang_masuk'  => ['Transaction ID', 'Item ID', 'Item Name', 'Quantity', 'Date', 'Description', 'User'],
             'barang_keluar' => ['Transaction ID', 'Item ID', 'Item Name', 'Quantity', 'Date', 'Description', 'User'],
-            'data_edit'     => ['Date', 'User', 'Action', 'Item Name', 'Category ID', 'Description'],
-            'data_delete'   => ['Date', 'User', 'Action', 'Item Name', 'Category ID', 'Description'],
+            'data_edit'     => ['Date', 'User', 'Action', 'Item Name', 'Category', 'Description'],
+            'data_delete'   => ['Date', 'User', 'Action', 'Item Name', 'Category', 'Description'],
             'list_barang'   => ['Item ID', 'Item Name', 'Category', 'Supplier', 'Stock', 'Min Stock', 'Price'],
             'list_supplier' => ['Supplier Name', 'Division', 'Contact', 'Email', 'Phone', 'Address'],
         ];
@@ -456,8 +484,8 @@ class ReportController extends Controller
                     $formattedDate,
                     $item->user?->nama ?? 'Unknown',
                     $aksi,
-                    $item->item_id ?? '-',
-                    $kategoriId,
+                    $item->resolved_item_name ?? '-',
+                    $item->kategori?->nama_kategori ?? '-',
                     $item->deskripsi ?? '-',
                 ];
 

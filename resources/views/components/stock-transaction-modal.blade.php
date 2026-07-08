@@ -84,7 +84,8 @@
                             <textarea name="deskripsi" id="{{ $keteranganId }}"
                                       class="form-input resize-none"
                                       rows="4"
-                                      placeholder="Enter description (optional)">{{ old('deskripsi') }}</textarea>
+                                      placeholder="Enter description"
+                                      required>{{ old('deskripsi') }}</textarea>
                             @error('deskripsi')
                             <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                             @enderror
@@ -143,7 +144,11 @@
                             <textarea name="deskripsi" id="{{ $keteranganId }}"
                                       class="form-input resize-none"
                                       rows="4"
-                                      placeholder="Enter description (optional)"></textarea>
+                                      placeholder="Enter description"
+                                      required></textarea>
+                            @error('deskripsi')
+                            <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                            @enderror
                         </div>
 
                     </div>

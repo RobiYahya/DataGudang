@@ -12,9 +12,14 @@ class SupplierController extends Controller
     public function index(Request $request)
     {
         $search = $request->input('search', '');
-        $supplier = Supplier::when($search, fn($q) => $q->where('nama_supplier', 'like', "%{$search}%")
-                                                         ->orWhere('kontak', 'like', "%{$search}%")
-                                                         ->orWhere('email', 'like', "%{$search}%"))
+        $supplier = Supplier::when($search, fn($q) => $q->where(function ($inner) use ($search) {
+                $inner->where('nama_supplier', 'like', "%{$search}%")
+                      ->orWhere('divisi',        'like', "%{$search}%")
+                      ->orWhere('kontak',         'like', "%{$search}%")
+                      ->orWhere('email',          'like', "%{$search}%")
+                      ->orWhere('no_telp',        'like', "%{$search}%")
+                      ->orWhere('alamat',         'like', "%{$search}%");
+            }))
             ->paginate(10)->withQueryString();
         return view('supplier.index', compact('supplier', 'search'));
     }

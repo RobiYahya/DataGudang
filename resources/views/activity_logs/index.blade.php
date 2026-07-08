@@ -51,7 +51,7 @@
                                 <span class="badge badge-secondary">{{ ucfirst($log->aksi) }}</span>
                             @endif
                         </td>
-                        <td class="table-cell-mono">
+                        <td class="table-cell">
                             @if($log->item_id)
                                 @php
                                     $numId = (int) preg_replace('/[^0-9]/', '', $log->item_id);

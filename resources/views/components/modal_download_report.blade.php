@@ -276,7 +276,7 @@
                 { key: 'user',        label: 'User' },
                 { key: 'action',      label: 'Action' },
                 { key: 'item_name',   label: 'Item Name' },
-                { key: 'category_id', label: 'Category ID' },
+                { key: 'category_id', label: 'Category' },
                 { key: 'description', label: 'Description' },
             ];
         }
@@ -289,7 +289,7 @@
         thead.innerHTML = '';
         cols.forEach((col, idx) => {
             const th = document.createElement('th');
-            th.className = 'px-4 py-3 text-left cursor-pointer select-none hover:text-purple-600 transition-colors';
+            th.className = 'px-4 py-3 text-left cursor-pointer select-none hover:text-purple-600 transition-colors whitespace-nowrap align-middle';
             th.innerHTML = col.label + ' <span class="text-gray-300 ml-1">↕</span>';
             th.onclick = () => sortTable(idx);
             thead.appendChild(th);
@@ -408,7 +408,7 @@
         // Update header arrows
         const ths = document.getElementById('rpt-thead').children;
         for (let i = 0; i < ths.length; i++) {
-            const arrow = i === colIdx ? (sortAsc ? ' ↑' : ' ↓') : ' ↕';
+            const arrow = i === colIdx ? (sortAsc ? '↑' : '↓') : '↕';
             const span = ths[i].querySelector('span');
             if (span) span.textContent = arrow;
         }

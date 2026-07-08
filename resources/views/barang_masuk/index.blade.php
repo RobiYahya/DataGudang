@@ -50,7 +50,7 @@
                             @endif
                         </td>
                         <td class="table-cell">{{ $item->jumlah }}</td>
-                        <td class="table-cell-muted">{{ $item->tanggal ? \Carbon\Carbon::parse($item->tanggal)->format('d/m/Y') : '-' }}</td>
+                        <td class="table-cell-muted">{{ $item->tanggal ? \Carbon\Carbon::parse($item->tanggal)->format('d F Y') : '-' }}</td>
                         <td class="table-cell-muted">{{ $item->deskripsi ?? '-' }}</td>
                         <td class="table-cell">
                             @if(auth()->user()->role === 'admin')

@@ -40,7 +40,7 @@ class BarangKeluarController extends Controller
             ],
             'jumlah'    => 'required|integer|min:1|max:4294967295',
             'tanggal'   => 'required|date',
-            'deskripsi' => 'nullable|string|max:255',
+            'deskripsi' => 'required|string|max:255',
         ], [
             'jumlah.min' => "Value can't be negative or zero.",
             'jumlah.max' => 'Quantity is too large.',
