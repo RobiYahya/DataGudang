@@ -60,7 +60,10 @@ class BarangKeluarController extends Controller
                 ->with('error', 'Failed to save record. Please check your input and try again.')
                 ->withInput();
         } catch (\Exception $e) {
-            return redirect()->back()->with('error', 'An unexpected error occurred. Please try again.')->withInput();
+            $msg = str_contains($e->getMessage(), 'Insufficient stock')
+                ? 'Cannot dispatch items exceeding available stock.'
+                : 'An unexpected error occurred. Please try again.';
+            return redirect()->back()->with('error', $msg)->withInput();
         }
     }
 
@@ -98,7 +101,10 @@ class BarangKeluarController extends Controller
                 ->with('error', 'Failed to update record. Please check your input and try again.')
                 ->withInput();
         } catch (\Exception $e) {
-            return redirect()->back()->with('error', 'An unexpected error occurred. Please try again.')->withInput();
+            $msg = str_contains($e->getMessage(), 'Insufficient stock')
+                ? 'Cannot dispatch items exceeding available stock.'
+                : 'An unexpected error occurred. Please try again.';
+            return redirect()->back()->with('error', $msg)->withInput();
         }
     }
 

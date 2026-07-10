@@ -64,24 +64,30 @@
                             @enderror
                         </div>
                         <div class="form-group">
-                            <label for="stok_barang" class="form-label">Stock</label>
-                            <input type="number" name="stok" id="stok_barang" value="{{ old('stok', 0) }}" min="0" class="form-input" required>
+                            <label for="stok_barang" class="form-label">Stock <span class="text-xs font-normal text-gray-400">(initial)</span></label>
+                            <input type="number" name="stok" id="stok_barang" value="{{ old('stok', 0) }}" min="0" class="form-input" required
+                                   oninvalid="this.setCustomValidity('Value can\'t be negative.')"
+                                   oninput="this.setCustomValidity('')">
                             @error('stok')
                             <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                             @enderror
                         </div>
                         <div class="form-group">
-                            <label for="minimum_stok_barang" class="form-label">Minimum Stock</label>
-                            <input type="number" name="min_stok" id="minimum_stok_barang" value="{{ old('min_stok', 10) }}" min="0" class="form-input" required>
+                            <label for="minimum_stok_barang" class="form-label">Minimum Stock <span class="text-xs font-normal text-gray-400">(in warehouse)</span></label>
+                            <input type="number" name="min_stok" id="minimum_stok_barang" value="{{ old('min_stok', 10) }}" min="0" class="form-input" required
+                                   oninvalid="this.setCustomValidity('Value can\'t be negative.')"
+                                   oninput="this.setCustomValidity('')">
                             @error('min_stok')
                             <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                             @enderror
                         </div>
                         <div class="form-group">
-                            <label for="harga_beli_barang" class="form-label">Purchase Price</label>
+                            <label for="harga_beli_barang" class="form-label">Purchase Price <span class="text-xs font-normal text-gray-400">(1 box)</span></label>
                             <div class="relative">
                                 <span class="absolute left-3 inset-y-0 flex items-center pointer-events-none text-gray-500 text-sm font-medium">Rp</span>
-                                <input type="number" name="harga" id="harga_beli_barang" class="form-input pl-10" placeholder="0" value="{{ old('harga') }}" min="0" required>
+                                <input type="number" name="harga" id="harga_beli_barang" class="form-input pl-10" placeholder="0" value="{{ old('harga') }}" min="0" required
+                                       oninvalid="this.setCustomValidity('Value can\'t be negative.')"
+                                       oninput="this.setCustomValidity('')">
                             </div>
                             @error('harga')
                             <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
