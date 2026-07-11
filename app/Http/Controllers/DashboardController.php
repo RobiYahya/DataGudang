@@ -23,7 +23,7 @@ class DashboardController extends Controller
         // Items at or below minimum stock threshold
         $barangLowStock = Barang::with(['kategori', 'supplier'])
             ->whereColumn('stok', '<=', 'min_stok')
-            ->paginate(10);
+            ->paginate(10)->withQueryString();
 
         return view('dashboard', compact(
             'barangMasukHariIni',

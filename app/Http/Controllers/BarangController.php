@@ -16,11 +16,12 @@ class BarangController extends Controller
     {
         $search = $request->input('search', '');
         $barang = Barang::with(['kategori', 'supplier'])
-            ->when($search, fn($q) => $q
-                ->where('nama_barang', 'like', "%{$search}%")
-                ->orWhereHas('kategori', fn($q2) => $q2->where('nama_kategori', 'like', "%{$search}%"))
-                ->orWhereHas('supplier', fn($q2) => $q2->where('nama_supplier', 'like', "%{$search}%"))
-            )
+            ->when($search, fn($q) => $q->where(function ($inner) use ($search) {
+                $inner->where('nama_barang', 'like', "%{$search}%")
+                      ->orWhereRaw("CONCAT('itm', LPAD(id_barang, 3, '0')) LIKE ?", ["%{$search}%"])
+                      ->orWhereHas('kategori', fn($q2) => $q2->where('nama_kategori', 'like', "%{$search}%"))
+                      ->orWhereHas('supplier', fn($q2) => $q2->where('nama_supplier', 'like', "%{$search}%"));
+            }))
             ->paginate(10)->withQueryString();
 
         $kategori = Kategori::orderBy('nama_kategori')->get();
@@ -46,8 +47,8 @@ class BarangController extends Controller
                 ->withInput();
         }
 
-        // App-level unique check: allow reuse of soft-deleted names
-        $nama = trim($request->nama_barang);
+        $validated = $validator->validated();
+        $nama = trim($validated['nama_barang']);
         if (Barang::where('nama_barang', $nama)->whereNull('deleted_at')->exists()) {
             return redirect()->back()
                 ->withErrors(['nama_barang' => 'An item with this name already exists.'])
@@ -56,11 +57,11 @@ class BarangController extends Controller
 
         $barang = Barang::create([
             'nama_barang' => $nama,
-            'id_kategori' => $request->id_kategori,
-            'id_supplier' => $request->id_supplier,
-            'stok'        => $request->stok,
-            'min_stok'    => $request->min_stok,
-            'harga'       => $request->harga,
+            'id_kategori' => $validated['id_kategori'],
+            'id_supplier' => $validated['id_supplier'],
+            'stok'        => $validated['stok'],
+            'min_stok'    => $validated['min_stok'],
+            'harga'       => $validated['harga'],
         ]);
 
         ActivityLog::log('create', 'Added item: ' . $barang->nama_barang, $barang->id_kategori, $barang->formatted_id);
@@ -84,8 +85,8 @@ class BarangController extends Controller
                 ->withInput();
         }
 
-        // App-level unique check: ignore the current item itself
-        $nama = trim($request->nama_barang);
+        $validated = $validator->validated();
+        $nama = trim($validated['nama_barang']);
         $exists = Barang::where('nama_barang', $nama)
             ->whereNull('deleted_at')
             ->where('id_barang', '!=', $barang->id_barang)
@@ -99,10 +100,10 @@ class BarangController extends Controller
 
         $barang->fill([
             'nama_barang' => $nama,
-            'id_kategori' => $request->id_kategori,
-            'id_supplier' => $request->id_supplier,
-            'min_stok'    => $request->min_stok,
-            'harga'       => $request->harga,
+            'id_kategori' => $validated['id_kategori'],
+            'id_supplier' => $validated['id_supplier'],
+            'min_stok'    => $validated['min_stok'],
+            'harga'       => $validated['harga'],
         ]);
 
         if (!$barang->isDirty()) {

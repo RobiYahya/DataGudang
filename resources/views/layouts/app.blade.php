@@ -419,15 +419,62 @@
         })();
     </script>
 
-    {{-- Auto-reopen modal after validation failure --}}
+    {{-- Auto-reopen modal after validation failure + restore edit form action --}}
     @if(old('_modal_id'))
     <script>
         document.addEventListener('DOMContentLoaded', function() {
-            if (typeof openModal === 'function') {
-                openModal('{{ old("_modal_id") }}');
+            if (typeof openModal !== 'function') return;
+
+            const modalId = '{{ old("_modal_id") }}';
+            const oldId   = '{{ old("id") }}';
+
+            // Restore form action for edit modals so PUT goes to the correct URL
+            if (modalId === 'modal-edit-barang-masuk' && oldId) {
+                const form = document.getElementById('form-edit-barang-masuk');
+                if (form) {
+                    form.action = '{{ rtrim(url("admin/barang-masuk"), "/") }}/' + oldId;
+                    const hiddenId = document.getElementById('edit_id_masuk');
+                    if (hiddenId) hiddenId.value = oldId;
+                }
+            } else if (modalId === 'modal-edit-barang-keluar' && oldId) {
+                const form = document.getElementById('form-edit-barang-keluar');
+                if (form) {
+                    form.action = '{{ rtrim(url("admin/barang-keluar"), "/") }}/' + oldId;
+                    const hiddenId = document.getElementById('edit_id_keluar');
+                    if (hiddenId) hiddenId.value = oldId;
+                }
+            } else if (modalId === 'modal-barang-edit' && oldId) {
+                const form = document.getElementById('form-edit-barang');
+                if (form) {
+                    form.action = '{{ rtrim(url("admin/barang"), "/") }}/' + oldId;
+                    // Restore Tom Select dropdowns after TS has initialized
+                    const oldKategori = '{{ old("id_kategori") }}';
+                    const oldSupplier = '{{ old("id_supplier") }}';
+                    setTimeout(function() {
+                        const katEl = document.getElementById('edit_kategori_barang');
+                        const supEl = document.getElementById('edit_supplier_barang');
+                        if (katEl && katEl.tomselect && oldKategori) katEl.tomselect.setValue(oldKategori);
+                        if (supEl && supEl.tomselect && oldSupplier) supEl.tomselect.setValue(oldSupplier);
+                    }, 50);
+                }
+            } else if (modalId === 'modal-supplier-edit') {
+                const supplierId = '{{ old("supplier_id") }}';
+                const form = document.getElementById('form-edit-supplier');
+                if (form && supplierId) form.action = '{{ route("supplier.update", ":id") }}'.replace(':id', supplierId);
+            } else if (modalId === 'modal-kategori-edit') {
+                const kategoriId = '{{ old("kategori_id") }}';
+                const form = document.getElementById('form-edit-kategori');
+                if (form && kategoriId) form.action = '{{ route("kategori.update", ":id") }}'.replace(':id', kategoriId);
+            } else if (modalId === 'modal-user-edit') {
+                const userId = '{{ old("user_id") }}';
+                const form = document.getElementById('form-edit-user');
+                if (form && userId) form.action = '{{ route("users.update", ":id") }}'.replace(':id', userId);
             }
+
+            openModal(modalId);
         });
     </script>
     @endif
+
 </body>
 </html>

@@ -109,6 +109,7 @@
                         <div class="form-group">
                             <label for="{{ $tanggalId }}" class="form-label">Date</label>
                             <input type="date" name="tanggal" id="{{ $tanggalId }}"
+                                   value="{{ old('tanggal') }}"
                                    class="form-input bg-gray-100 cursor-not-allowed"
                                    required readonly>
                         </div>
@@ -123,18 +124,24 @@
                                         required>
                                     <option value="">-- Select Item --</option>
                                     @foreach($barang as $b)
-                                    <option value="{{ $b->id_barang }}">
+                                    <option value="{{ $b->id_barang }}" {{ old('id_barang') == $b->id_barang ? 'selected' : '' }}>
                                         {{ $b->nama_barang }} (Stock: {{ $b->stok }})
                                     </option>
                                     @endforeach
                                 </select>
+                             @error('id_barang')
+                             <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                             @enderror
                             </div>
                             <div class="form-group">
                                 <label for="{{ $jumlahId }}" class="form-label">Quantity</label>
                                 <input type="number" name="jumlah" id="{{ $jumlahId }}"
-                                       min="1" class="form-input" required
+                                       value="{{ old('jumlah') }}" min="1" class="form-input" required
                                        oninvalid="this.setCustomValidity('Value can\'t be negative or zero.')"
                                        oninput="this.setCustomValidity('')">
+                                @error('jumlah')
+                                <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                                @enderror
                             </div>
                         </div>
 
@@ -145,7 +152,7 @@
                                       class="form-input resize-none"
                                       rows="4"
                                       placeholder="Enter description"
-                                      required></textarea>
+                                      required>{{ old('deskripsi') }}</textarea>
                             @error('deskripsi')
                             <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                             @enderror

@@ -54,15 +54,17 @@
                         <td class="table-cell">
                             @if($log->item_id)
                                 @php
-                                    $numId = (int) preg_replace('/[^0-9]/', '', $log->item_id);
-                                    $namaBarang = $barangMap[$numId] ?? null;
+                                    $namaBarang = null;
+                                    if (preg_match('/^itm(\d+)$/i', $log->item_id, $m)) {
+                                        $namaBarang = $barangMap[(int) $m[1]] ?? null;
+                                    }
                                 @endphp
                                 <span title="{{ $log->item_id }}">{{ $namaBarang ?? $log->item_id }}</span>
                             @else
                                 -
                             @endif
                         </td>
-                        <td class="table-cell">{{ $log->kategori->nama_kategori ?? '-' }}</td>
+                        <td class="table-cell">{{ $log->kategori?->nama_kategori ?? '-' }}</td>
                         <td class="table-cell">{{ $log->deskripsi }}</td>
                     </tr>
                     @empty

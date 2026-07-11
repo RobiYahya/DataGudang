@@ -57,7 +57,7 @@
                                 @if($user->id_user !== auth()->user()->id_user)
                                 <form id="delete-user-{{ $user->id_user }}" action="{{ route('users.destroy', $user->id_user) }}" method="POST" class="contents">
                                     @csrf
-                                    <input type="hidden" name="_method" value="DELETE">
+                                    @method('DELETE')
                                     <button type="button" class="btn btn-sm btn-danger"
                                             onclick="confirmDelete('delete-user-{{ $user->id_user }}', {{ json_encode($user->nama) }}, 'User')">
                                         Delete
@@ -87,11 +87,12 @@
     <script>
     function openEditUserModal(id, idPegawai, name, email, role) {
         document.getElementById('form-edit-user').action = '{{ route('users.update', ':id') }}'.replace(':id', id);
+        document.getElementById('edit_user_id').value    = id;
         document.getElementById('edit_id_pegawai').value = idPegawai || '';
-        document.getElementById('edit_name').value = name;
-        document.getElementById('edit_email').value = email || '';
-        document.getElementById('edit_role').value = role;
-        document.getElementById('edit_password').value = '';
+        document.getElementById('edit_name').value       = name;
+        document.getElementById('edit_email').value      = email || '';
+        document.getElementById('edit_role').value       = role;
+        document.getElementById('edit_password').value   = '';
         document.getElementById('edit_password_confirmation').value = '';
         openModal('modal-user-edit');
     }

@@ -22,7 +22,9 @@ class BarangKeluarController extends Controller
         $barangKeluar = BarangKeluar::with(['barang', 'user'])
             ->when($search, fn($q) => $q->where(function ($inner) use ($search) {
                 $inner->where('deskripsi', 'like', "%{$search}%")
-                      ->orWhereHas('barang', fn($q2) => $q2->withTrashed()->where('nama_barang', 'like', "%{$search}%"));
+                      ->orWhereRaw("CONCAT('OUT', LPAD(id_keluar, 3, '0')) LIKE ?", ["%{$search}%"])
+                      ->orWhereHas('barang', fn($q2) => $q2->withTrashed()->where('nama_barang', 'like', "%{$search}%"))
+                      ->orWhereHas('barang', fn($q2) => $q2->withTrashed()->whereRaw("CONCAT('itm', LPAD(id_barang, 3, '0')) LIKE ?", ["%{$search}%"]));
             }))
             ->when($tanggal, fn($q) => $q->whereDate('tanggal', $tanggal))
             ->latest()->paginate(10)->withQueryString();
@@ -81,7 +83,7 @@ class BarangKeluarController extends Controller
             ],
             'jumlah'    => 'required|integer|min:1|max:4294967295',
             'tanggal'   => 'required|date',
-            'deskripsi' => 'nullable|string|max:255',
+            'deskripsi' => 'required|string|max:255',
         ], [
             'jumlah.min' => "Value can't be negative or zero.",
             'jumlah.max' => 'Quantity is too large.',
@@ -93,8 +95,16 @@ class BarangKeluarController extends Controller
                 ->withInput();
         }
 
+        $validated = $validator->validated();
+
         try {
-            $this->service->update($validator->validated(), $barangKeluar);
+            // Skip update if nothing changed
+            if ((int) $barangKeluar->id_barang === (int) $validated['id_barang']
+                && (int) $barangKeluar->jumlah   === (int) $validated['jumlah']
+                && $barangKeluar->deskripsi       === $validated['deskripsi']) {
+                return redirect()->route('barang_keluar.index');
+            }
+            $this->service->update($validated, $barangKeluar);
             return redirect()->route('barang_keluar.index')->with('success', 'Outgoing stock updated successfully.');
         } catch (\Illuminate\Database\QueryException $e) {
             return redirect()->back()

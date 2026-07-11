@@ -118,8 +118,8 @@
                     <tr class="table-body-row">
                         <td class="table-cell-mono">{{ $barang->formatted_id }}</td>
                         <td class="table-cell">{{ $barang->nama_barang }}</td>
-                        <td class="table-cell-muted">{{ $barang->kategori->nama_kategori ?? '-' }}</td>
-                        <td class="table-cell-muted">{{ $barang->supplier->nama_supplier ?? '-' }}</td>
+                        <td class="table-cell-muted">{{ $barang->kategori?->nama_kategori ?? '-' }}</td>
+                        <td class="table-cell-muted">{{ $barang->supplier?->nama_supplier ?? '-' }}</td>
                         <td class="table-cell">
                             <span class="badge badge-red">{{ $barang->stok }}</span>
                         </td>

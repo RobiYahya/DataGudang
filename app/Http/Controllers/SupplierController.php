@@ -18,7 +18,8 @@ class SupplierController extends Controller
                       ->orWhere('kontak',         'like', "%{$search}%")
                       ->orWhere('email',          'like', "%{$search}%")
                       ->orWhere('no_telp',        'like', "%{$search}%")
-                      ->orWhere('alamat',         'like', "%{$search}%");
+                      ->orWhere('alamat',         'like', "%{$search}%")
+                      ->orWhereRaw("CONCAT('sup', LPAD(id_supplier, 3, '0')) LIKE ?", ["%{$search}%"]);
             }))
             ->paginate(10)->withQueryString();
         return view('supplier.index', compact('supplier', 'search'));
@@ -44,14 +45,14 @@ class SupplierController extends Controller
                 ->withInput();
         }
 
-        $supplier = Supplier::create([
-            'nama_supplier' => $request->nama_supplier,
-            'divisi'        => $request->divisi,
-            'kontak'        => $request->kontak,
-            'no_telp'       => $request->no_telp,
-            'email'         => $request->email,
-            'alamat'        => $request->alamat,
-        ]);
+        $validated = $validator->validated();
+        if (Supplier::where('nama_supplier', $validated['nama_supplier'])->exists()) {
+            return redirect()->back()
+                ->withErrors(['nama_supplier' => 'A supplier with this name already exists.'])
+                ->withInput();
+        }
+
+        $supplier = Supplier::create($validated);
 
         ActivityLog::log('create', 'Added supplier: ' . $supplier->nama_supplier);
 
@@ -78,14 +79,15 @@ class SupplierController extends Controller
                 ->withInput();
         }
 
-        $supplier->fill([
-            'nama_supplier' => $request->nama_supplier,
-            'divisi'        => $request->divisi,
-            'kontak'        => $request->kontak,
-            'no_telp'       => $request->no_telp,
-            'email'         => $request->email,
-            'alamat'        => $request->alamat,
-        ]);
+        $validated = $validator->validated();
+        if (Supplier::where('nama_supplier', $validated['nama_supplier'])
+            ->where('id_supplier', '!=', $supplier->id_supplier)->exists()) {
+            return redirect()->back()
+                ->withErrors(['nama_supplier' => 'A supplier with this name already exists.'])
+                ->withInput();
+        }
+
+        $supplier->fill($validated);
 
         if (!$supplier->isDirty()) {
             return redirect()->route('supplier.index');

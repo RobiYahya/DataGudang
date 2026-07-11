@@ -12,11 +12,14 @@
         <div class="modal-body">
             <form id="form-edit-kategori" action="" method="POST">
                 @csrf
-                <input type="hidden" name="_method" value="PUT">
+                @method('PUT')
                 <input type="hidden" name="_modal_id" value="modal-kategori-edit">
+                <input type="hidden" name="kategori_id" id="edit_kategori_id">
                 <div class="form-group">
                     <label for="edit_nama_kategori" class="form-label">Category Name</label>
-                    <input type="text" name="nama_kategori" id="edit_nama_kategori" class="form-input" required oninput="this.value = this.value.replace(/[^a-zA-Z\s]/g, '').toLowerCase()">
+                    <input type="text" name="nama_kategori" id="edit_nama_kategori" class="form-input" required
+                           value="{{ old('nama_kategori') }}"
+                           oninput="this.value = this.value.replace(/[^a-zA-Z\s]/g, '').toLowerCase()">
                     @error('nama_kategori')
                     <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                     @enderror
@@ -33,6 +36,7 @@
 <script>
 function openEditKategoriModal(id, nama) {
     document.getElementById('form-edit-kategori').action = '{{ route('kategori.update', ':id') }}'.replace(':id', id);
+    document.getElementById('edit_kategori_id').value   = id;
     document.getElementById('edit_nama_kategori').value = nama;
     openModal('modal-kategori-edit');
 }

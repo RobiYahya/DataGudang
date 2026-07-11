@@ -68,7 +68,6 @@ class ReportController extends Controller
                 ];
             } else {
                 $aksi       = $this->translateAksi($item->aksi);
-                $kategoriId = $item->kategori ? $item->kategori->formatted_id : ($item->id_kategori ?? '-');
                 return [
                     'date'        => $item->tanggal ? Carbon::parse($item->tanggal)->format('d/m/Y H:i') : '-',
                     'user'        => $item->user?->nama ?? 'Unknown',
@@ -144,12 +143,12 @@ class ReportController extends Controller
         switch ($reportType) {
             case 'barang_masuk':
                 return BarangMasuk::with(['barang', 'user'])
-                    ->whereBetween('tanggal', [$startDate, $endDate])
+                    ->whereBetween('tanggal', [$startDate . ' 00:00:00', $endDate . ' 23:59:59'])
                     ->orderBy('tanggal', 'desc')->limit($limit)->get();
 
             case 'barang_keluar':
                 return BarangKeluar::with(['barang', 'user'])
-                    ->whereBetween('tanggal', [$startDate, $endDate])
+                    ->whereBetween('tanggal', [$startDate . ' 00:00:00', $endDate . ' 23:59:59'])
                     ->orderBy('tanggal', 'desc')->limit($limit)->get();
 
             case 'data_edit':
@@ -309,8 +308,13 @@ class ReportController extends Controller
         foreach ($data as $item) {
             $row = $this->getCSVRow($item, $reportType);
             $escapedRow = array_map(function ($cell) {
-                // Bug 6: CSV injection sanitization
                 $cell = (string) ($cell ?? '');
+                // Force Excel to read as text using formula — prevents date auto-detect (#####)
+                if (str_starts_with($cell, '__excel_text__')) {
+                    $value = substr($cell, 14);
+                    return '="' . str_replace('"', '""', $value) . '"';
+                }
+                // CSV injection sanitization
                 if ($cell !== '' && in_array($cell[0], ['=', '+', '-', '@', "\t", "\r"])) {
                     $cell = "'" . $cell;
                 }
@@ -390,10 +394,6 @@ class ReportController extends Controller
 
                 $aksi = $this->translateAksi($item->aksi);
 
-                $kategoriId = $item->kategori
-                    ? $item->kategori->formatted_id
-                    : ($item->id_kategori ?? '-');
-
                 return '<tr>
                     <td>' . $h($formattedDate) . '</td>
                     <td>' . $h($item->user?->nama ?? 'Unknown') . '</td>
@@ -463,7 +463,7 @@ class ReportController extends Controller
                     $item->barang->formatted_id ?? '-',
                     $item->barang->nama_barang ?? '-',
                     (string) $item->jumlah,
-                    $formattedDate,
+                    '__excel_text__' . $formattedDate,
                     $item->deskripsi ?? '-',
                     $item->user?->nama ?? '-',
                 ];
@@ -476,12 +476,8 @@ class ReportController extends Controller
 
                 $aksi = $this->translateAksi($item->aksi);
 
-                $kategoriId = $item->kategori
-                    ? $item->kategori->formatted_id
-                    : ($item->id_kategori ?? '-');
-
                 return [
-                    $formattedDate,
+                    '__excel_text__' . $formattedDate,
                     $item->user?->nama ?? 'Unknown',
                     $aksi,
                     $item->resolved_item_name ?? '-',

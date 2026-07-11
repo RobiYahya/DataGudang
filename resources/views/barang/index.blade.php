@@ -18,7 +18,7 @@
 
     <form method="GET" action="{{ route('barang.index') }}" class="mb-4 flex flex-wrap justify-end items-center gap-2" data-live-search>
         <input type="text" name="search" value="{{ $search }}"
-               placeholder="Search item name..." class="form-input max-w-sm">
+               placeholder="Search item name, ID (itm001), category, supplier..." class="form-input max-w-sm">
         <button type="submit" class="btn btn-primary">Search</button>
         @if($search)<a href="{{ route('barang.index') }}" class="btn btn-secondary">Clear</a>@endif
     </form>
@@ -43,8 +43,8 @@
                     <tr class="table-body-row">
                         <td class="table-cell-mono">{{ $item->formatted_id }}</td>
                         <td class="table-cell">{{ $item->nama_barang }}</td>
-                        <td class="table-cell-muted">{{ $item->kategori->nama_kategori ?? '-' }}</td>
-                        <td class="table-cell-muted">{{ $item->supplier->nama_supplier ?? '-' }}</td>
+                        <td class="table-cell-muted">{{ $item->kategori?->nama_kategori ?? '-' }}</td>
+                        <td class="table-cell-muted">{{ $item->supplier?->nama_supplier ?? '-' }}</td>
                         <td class="table-cell">{{ $item->stok }}</td>
                         <td class="table-cell-muted">{{ $item->min_stok }}</td>
                         <td class="table-cell-muted">Rp {{ number_format($item->harga, 0, ',', '.') }}</td>
@@ -54,7 +54,7 @@
                                 <button onclick="openEditBarangModal({{ json_encode($item->id_barang) }}, {{ json_encode($item->nama_barang) }}, {{ json_encode($item->id_kategori) }}, {{ json_encode($item->id_supplier) }}, {{ json_encode($item->min_stok) }}, {{ json_encode($item->harga) }})" class="btn btn-sm btn-primary">Edit</button>
                                 <form id="delete-barang-{{ $item->id_barang }}" action="{{ route('barang.destroy', $item->id_barang) }}" method="POST" class="contents">
                                     @csrf
-                                    <input type="hidden" name="_method" value="DELETE">
+                                    @method('DELETE')
                                     <button type="button" class="btn btn-sm btn-danger"
                                             onclick="confirmDelete('delete-barang-{{ $item->id_barang }}', {{ json_encode($item->nama_barang) }}, 'Item')">
                                         Delete

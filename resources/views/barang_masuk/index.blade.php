@@ -18,7 +18,7 @@
 
     <form method="GET" action="{{ route('barang_masuk.index') }}" class="mb-4 flex flex-wrap justify-end items-center gap-2" data-live-search>
         <input type="text" name="search" value="{{ $search }}"
-               placeholder="Search item or description..." class="form-input w-52">
+               placeholder="Search item name, item ID (itm001), transaction ID (IN001), description..." class="form-input w-52">
         <input type="date" name="tanggal" value="{{ $tanggal ?? '' }}" class="form-input w-40" title="Filter by date">
         <button type="submit" class="btn btn-primary">Search</button>
         @if($search || ($tanggal ?? ''))<a href="{{ route('barang_masuk.index') }}" class="btn btn-secondary">Clear</a>@endif
@@ -50,7 +50,7 @@
                             @endif
                         </td>
                         <td class="table-cell">{{ $item->jumlah }}</td>
-                        <td class="table-cell-muted">{{ $item->tanggal ? \Carbon\Carbon::parse($item->tanggal)->format('d F Y') : '-' }}</td>
+                        <td class="table-cell-muted">{{ $item->tanggal ? \Carbon\Carbon::parse($item->tanggal)->format('d/m/Y') : '-' }}</td>
                         <td class="table-cell-muted">{{ $item->deskripsi ?? '-' }}</td>
                         <td class="table-cell">
                             @if(auth()->user()->role === 'admin')
@@ -64,10 +64,10 @@
                                 </span>
                             @else
                             <div class="action-buttons">
-                                <button onclick="openEditModalMasuk({{ json_encode($item->id_masuk) }}, {{ json_encode($item->id_barang) }}, {{ json_encode($item->jumlah) }}, {{ json_encode($item->tanggal) }}, {{ json_encode($item->deskripsi) }}, {{ json_encode($item->barang->nama_barang ?? '') }})" class="btn btn-sm btn-primary">Edit</button>
+                                <button onclick="openEditModalMasuk({{ json_encode($item->id_masuk) }}, {{ json_encode($item->id_barang) }}, {{ json_encode($item->jumlah) }}, {{ json_encode($item->tanggal) }}, {{ json_encode($item->deskripsi) }})" class="btn btn-sm btn-primary">Edit</button>
                                 <form id="delete-masuk-{{ $item->id_masuk }}" action="{{ route('barang_masuk.destroy', $item->id_masuk) }}" method="POST" class="contents">
                                     @csrf
-                                    <input type="hidden" name="_method" value="DELETE">
+                                    @method('DELETE')
                                     <button type="button" class="btn btn-sm btn-danger"
                                             onclick="confirmDelete('delete-masuk-{{ $item->id_masuk }}', {{ json_encode($item->barang->nama_barang ?? $item->formatted_id) }}, 'Incoming Record')">
                                         Delete

@@ -18,7 +18,7 @@
 
     <form method="GET" action="{{ route('kategori.index') }}" class="mb-4 flex flex-wrap justify-end items-center gap-2" data-live-search>
         <input type="text" name="search" value="{{ $search }}"
-               placeholder="Search category name..." class="form-input max-w-sm">
+               placeholder="Search category name or ID (cat001)..." class="form-input max-w-sm">
         <button type="submit" class="btn btn-primary">Search</button>
         @if($search)<a href="{{ route('kategori.index') }}" class="btn btn-secondary">Clear</a>@endif
     </form>
@@ -44,7 +44,7 @@
                                 <button onclick="openEditKategoriModal({{ json_encode($item->id_kategori) }}, {{ json_encode($item->nama_kategori) }})" class="btn btn-sm btn-primary">Edit</button>
                                 <form id="delete-kategori-{{ $item->id_kategori }}" action="{{ route('kategori.destroy', $item->id_kategori) }}" method="POST" class="contents">
                                     @csrf
-                                    <input type="hidden" name="_method" value="DELETE">
+                                    @method('DELETE')
                                     <button type="button" class="btn btn-sm btn-danger"
                                             onclick="confirmDelete('delete-kategori-{{ $item->id_kategori }}', {{ json_encode($item->nama_kategori) }}, 'Category')">
                                         Delete

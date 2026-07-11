@@ -177,8 +177,14 @@
         const needsDates = !LIST_TYPES.includes(type);
 
         if (needsDates) {
-            if (!start || !end) { alert('Please select both dates.'); return; }
-            if (start > end) { alert('Start date must be before end date.'); return; }
+            if (!start || !end) {
+                Swal.fire({ icon: 'warning', title: 'Required', text: 'Please select both start and end dates.', confirmButtonColor: '#9333ea' });
+                return;
+            }
+            if (start > end) {
+                Swal.fire({ icon: 'warning', title: 'Invalid Date', text: 'Start date must be before end date.', confirmButtonColor: '#9333ea' });
+                return;
+            }
         }
 
         currentType = type;

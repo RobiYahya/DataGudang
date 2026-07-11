@@ -44,9 +44,9 @@ class ActivityLogController extends Controller
             ->unique()
             ->values();
 
-        $barangMap = Barang::withTrashed()
-            ->whereIn('id_barang', $numericIds)
-            ->pluck('nama_barang', 'id_barang');
+        $barangMap = $numericIds->isNotEmpty()
+            ? Barang::withTrashed()->whereIn('id_barang', $numericIds)->pluck('nama_barang', 'id_barang')
+            : collect();
 
         return view('activity_logs.index', compact('activityLogs', 'search', 'tanggal', 'barangMap'));
     }

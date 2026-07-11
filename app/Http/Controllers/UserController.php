@@ -29,6 +29,9 @@ class UserController extends Controller
             'email'    => 'nullable|string|email|max:50|unique:users,email',
             'role'     => 'required|in:admin,manager',
             'password' => ['required', 'confirmed', Password::min(8)->letters()->numbers()],
+        ], [
+            'password.confirmed' => 'Password confirmation does not match.',
+            'password.min'       => 'Password must be at least 8 characters with letters and numbers.',
         ]);
 
         if ($validator->fails()) {
@@ -69,7 +72,10 @@ class UserController extends Controller
             $rules['password_confirmation'] = 'required';
         }
 
-        $validator = Validator::make($request->all(), $rules);
+        $validator = Validator::make($request->all(), $rules, [
+            'password.confirmed' => 'Password confirmation does not match.',
+            'password.min'       => 'Password must be at least 8 characters with letters and numbers.',
+        ]);
 
         if ($validator->fails()) {
             return redirect()->back()

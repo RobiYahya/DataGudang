@@ -102,12 +102,17 @@
             @else
                 <form id="form-edit-barang" action="" method="POST">
                     @csrf
-                    <input type="hidden" name="_method" value="PUT">
+                    @method('PUT')
                     <input type="hidden" name="_modal_id" value="modal-barang-edit">
+                    <input type="hidden" name="id" id="edit_id_barang">
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div class="form-group">
                             <label for="edit_nama_barang" class="form-label">Item Name</label>
-                            <input type="text" name="nama_barang" id="edit_nama_barang" class="form-input" required>
+                            <input type="text" name="nama_barang" id="edit_nama_barang" class="form-input"
+                                   value="{{ old('nama_barang') }}" required>
+                            @error('nama_barang')
+                            <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                            @enderror
                         </div>
                         <div class="form-group">
                             <label for="edit_kategori_barang" class="form-label">Category</label>
@@ -116,12 +121,15 @@
                                     data-placeholder="Select Category"
                                     required>
                                 <option value="">Select Category</option>
-                                @if(isset($kategori))
-                                    @foreach($kategori as $k)
-                                    <option value="{{ $k->id_kategori }}">{{ $k->nama_kategori }}</option>
-                                    @endforeach
-                                @endif
-                            </select>
+                                 @if(isset($kategori))
+                                     @foreach($kategori as $k)
+                                     <option value="{{ $k->id_kategori }}" {{ old('id_kategori') == $k->id_kategori ? 'selected' : '' }}>{{ $k->nama_kategori }}</option>
+                                     @endforeach
+                                 @endif
+                             </select>
+                            @error('id_kategori')
+                            <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                            @enderror
                         </div>
                         <div class="form-group">
                             <label for="edit_supplier_barang" class="form-label">Supplier</label>
@@ -130,24 +138,39 @@
                                     data-placeholder="Select Supplier"
                                     required>
                                 <option value="">Select Supplier</option>
-                                @if(isset($supplier))
-                                    @foreach($supplier as $s)
-                                    <option value="{{ $s->id_supplier }}">{{ $s->nama_supplier }}</option>
-                                    @endforeach
-                                @endif
-                            </select>
+                                 @if(isset($supplier))
+                                     @foreach($supplier as $s)
+                                     <option value="{{ $s->id_supplier }}" {{ old('id_supplier') == $s->id_supplier ? 'selected' : '' }}>{{ $s->nama_supplier }}</option>
+                                     @endforeach
+                                 @endif
+                             </select>
+                            @error('id_supplier')
+                            <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                            @enderror
                         </div>
 
                         <div class="form-group">
                             <label for="edit_minimum_stok_barang" class="form-label">Minimum Stock</label>
-                            <input type="number" name="min_stok" id="edit_minimum_stok_barang" min="0" class="form-input" required>
+                            <input type="number" name="min_stok" id="edit_minimum_stok_barang"
+                                   value="{{ old('min_stok') }}" min="0" class="form-input" required
+                                   oninvalid="this.setCustomValidity('Value can\'t be negative.')"
+                                   oninput="this.setCustomValidity('')">
+                            @error('min_stok')
+                            <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                            @enderror
                         </div>
                         <div class="form-group">
                             <label for="edit_harga_beli_barang" class="form-label">Purchase Price</label>
                             <div class="relative">
                                 <span class="absolute left-3 inset-y-0 flex items-center pointer-events-none text-gray-500 text-sm font-medium">Rp</span>
-                                <input type="number" name="harga" id="edit_harga_beli_barang" min="0" class="form-input pl-10" required>
+                                <input type="number" name="harga" id="edit_harga_beli_barang"
+                                       value="{{ old('harga') }}" min="0" class="form-input pl-10" required
+                                       oninvalid="this.setCustomValidity('Value can\'t be negative.')"
+                                       oninput="this.setCustomValidity('')">
                             </div>
+                            @error('harga')
+                            <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                            @enderror
                         </div>
                     </div>
                     <div class="modal-footer">
@@ -159,6 +182,7 @@
                 <script>
                 function openEditBarangModal(id, nama, kategoriId, supplierId, minimumStok, hargaBeli) {
                     document.getElementById('form-edit-barang').action = '{{ route('barang.update', ':id') }}'.replace(':id', id);
+                    document.getElementById('edit_id_barang').value = id;
                     document.getElementById('edit_nama_barang').value = nama;
                     document.getElementById('edit_kategori_barang').value = kategoriId;
                     document.getElementById('edit_supplier_barang').value = supplierId;

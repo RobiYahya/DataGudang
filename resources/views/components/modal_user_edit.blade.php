@@ -12,8 +12,9 @@
         <div class="modal-body">
             <form id="form-edit-user" action="" method="POST">
                 @csrf
-                <input type="hidden" name="_method" value="PUT">
+                @method('PUT')
                 <input type="hidden" name="_modal_id" value="modal-user-edit">
+                <input type="hidden" name="user_id" id="edit_user_id">
 
                 {{-- Row 1: Employee ID (read-only) | Role --}}
                 <div class="grid grid-cols-2 gap-4">
@@ -25,8 +26,8 @@
                     <div class="form-group">
                         <label for="edit_role" class="form-label">Role</label>
                         <select name="role" id="edit_role" class="form-input" required>
-                            <option value="admin">Admin</option>
-                            <option value="manager">Manager</option>
+                            <option value="admin" {{ old('role') === 'admin' ? 'selected' : '' }}>Admin</option>
+                            <option value="manager" {{ old('role') === 'manager' ? 'selected' : '' }}>Manager</option>
                         </select>
                     </div>
                 </div>
@@ -34,7 +35,8 @@
                 {{-- Row 2: Name (full width) --}}
                 <div class="form-group">
                     <label for="edit_name" class="form-label">Name</label>
-                    <input type="text" name="nama" id="edit_name" class="form-input" required>
+                    <input type="text" name="nama" id="edit_name" class="form-input" required
+                           value="{{ old('nama') }}">
                     @error('nama')
                     <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                     @enderror
@@ -44,7 +46,8 @@
                 <div class="form-group">
                     <label for="edit_email" class="form-label">Email</label>
                     <input type="email" name="email" id="edit_email" class="form-input"
-                           placeholder="Enter email address">
+                           placeholder="Enter email address"
+                           value="{{ old('email') }}">
                     @error('email')
                     <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                     @enderror

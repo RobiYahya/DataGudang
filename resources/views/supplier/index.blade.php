@@ -18,7 +18,7 @@
 
     <form method="GET" action="{{ route('supplier.index') }}" class="mb-4 flex flex-wrap justify-end items-center gap-2" data-live-search>
         <input type="text" name="search" value="{{ $search }}"
-               placeholder="Search supplier name, contact, email..." class="form-input max-w-sm">
+               placeholder="Search name, ID (sup001), division, contact, phone, email..." class="form-input max-w-sm">
         <button type="submit" class="btn btn-primary">Search</button>
         @if($search)<a href="{{ route('supplier.index') }}" class="btn btn-secondary">Clear</a>@endif
     </form>
@@ -54,7 +54,7 @@
                                 <button onclick="openEditSupplierModal({{ json_encode($item->id_supplier) }}, {{ json_encode($item->nama_supplier) }}, {{ json_encode($item->divisi) }}, {{ json_encode($item->kontak) }}, {{ json_encode($item->no_telp) }}, {{ json_encode($item->email) }}, {{ json_encode($item->alamat) }})" class="btn btn-sm btn-primary">Edit</button>
                                 <form id="delete-supplier-{{ $item->id_supplier }}" action="{{ route('supplier.destroy', $item->id_supplier) }}" method="POST" class="contents">
                                     @csrf
-                                    <input type="hidden" name="_method" value="DELETE">
+                                    @method('DELETE')
                                     <button type="button" class="btn btn-sm btn-danger"
                                             onclick="confirmDelete('delete-supplier-{{ $item->id_supplier }}', {{ json_encode($item->nama_supplier) }}, 'Supplier')">
                                         Delete

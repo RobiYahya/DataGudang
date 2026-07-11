@@ -12,7 +12,10 @@ class KategoriController extends Controller
     public function index(Request $request)
     {
         $search = $request->input('search', '');
-        $kategori = Kategori::when($search, fn($q) => $q->where('nama_kategori', 'like', "%{$search}%"))
+        $kategori = Kategori::when($search, fn($q) => $q->where(function ($inner) use ($search) {
+                $inner->where('nama_kategori', 'like', "%{$search}%")
+                      ->orWhereRaw("CONCAT('cat', LPAD(id_kategori, 3, '0')) LIKE ?", ["%{$search}%"]);
+            }))
             ->paginate(10)->withQueryString();
         return view('kategori.index', compact('kategori', 'search'));
     }
@@ -36,7 +39,8 @@ class KategoriController extends Controller
                 ->withInput();
         }
 
-        $namaKategori = ucwords(strtolower(trim($request->nama_kategori)));
+        $validated = $validator->validated();
+        $namaKategori = ucwords(strtolower(trim($validated['nama_kategori'])));
         $exists = Kategori::whereRaw('LOWER(nama_kategori) = ?', [strtolower($namaKategori)])->exists();
         if ($exists) {
             return redirect()->back()
@@ -70,7 +74,8 @@ class KategoriController extends Controller
                 ->withInput();
         }
 
-        $namaKategori = ucwords(strtolower(trim($request->nama_kategori)));
+        $validated = $validator->validated();
+        $namaKategori = ucwords(strtolower(trim($validated['nama_kategori'])));
         $exists = Kategori::whereRaw('LOWER(nama_kategori) = ?', [strtolower($namaKategori)])
             ->where('id_kategori', '!=', $kategori->id_kategori)
             ->exists();
