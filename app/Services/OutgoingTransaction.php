@@ -28,6 +28,28 @@ class OutgoingTransaction extends BaseStockTransaction
         $barang->increment('stok', $jumlah);
     }
 
+    // Same-item update: apply net delta in one step
+    protected function applyDelta(Barang $barang, int $oldQty, int $newQty): void
+    {
+        $delta = $newQty - $oldQty; // positive = more going out
+        if ($delta > 0) {
+            // More going out — atomic decrement with stock check
+            $updated = DB::table('barang')
+                ->where('id_barang', $barang->id_barang)
+                ->where('stok', '>=', $delta)
+                ->whereNull('deleted_at')
+                ->decrement('stok', $delta);
+            if (!$updated) {
+                $barang->refresh();
+                throw new \Exception('Insufficient stock! Current stock: ' . $barang->stok . ' units.');
+            }
+        } elseif ($delta < 0) {
+            // Less going out — add back to stock
+            $barang->increment('stok', abs($delta));
+        }
+        // delta == 0: only date/description changed, no stock adjustment needed
+    }
+
     public function createRecord(int $idBarang, int $jumlah, string $tanggal, ?string $deskripsi): void
     {
         BarangKeluar::create([

@@ -29,7 +29,7 @@ class BarangKeluarController extends Controller
             ->when($tanggal, fn($q) => $q->whereDate('tanggal', $tanggal))
             ->latest()->paginate(10)->withQueryString();
 
-        $barang = Barang::select('id_barang', 'nama_barang', 'stok')->get();
+        $barang = Barang::withTrashed()->select('id_barang', 'nama_barang', 'stok', 'deleted_at')->get();
         return view('barang_keluar.index', compact('barangKeluar', 'barang', 'search', 'tanggal'));
     }
 

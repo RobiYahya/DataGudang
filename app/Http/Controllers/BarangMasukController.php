@@ -29,7 +29,7 @@ class BarangMasukController extends Controller
             ->when($tanggal, fn($q) => $q->whereDate('tanggal', $tanggal))
             ->latest()->paginate(10)->withQueryString();
 
-        $barang = Barang::select('id_barang', 'nama_barang', 'stok')->get();
+        $barang = Barang::withTrashed()->select('id_barang', 'nama_barang', 'stok', 'deleted_at')->get();
         return view('barang_masuk.index', compact('barangMasuk', 'barang', 'search', 'tanggal'));
     }
 
@@ -104,11 +104,13 @@ class BarangMasukController extends Controller
             $this->service->update($validated, $barangMasuk);
             return redirect()->route('barang_masuk.index')->with('success', 'Incoming stock updated successfully.');
         } catch (\Illuminate\Database\QueryException $e) {
+            \Log::error('BarangMasuk update QueryException: ' . $e->getMessage());
             return redirect()->back()
-                ->with('error', 'Failed to update record. Please check your input and try again.')
+                ->with('error', 'DB Error: ' . $e->getMessage())
                 ->withInput();
         } catch (\Exception $e) {
-            return redirect()->back()->with('error', 'An unexpected error occurred. Please try again.')->withInput();
+            \Log::error('BarangMasuk update Exception: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Error: ' . $e->getMessage())->withInput();
         }
     }
 

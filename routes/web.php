@@ -23,10 +23,8 @@ Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 Route::middleware(['auth'])->prefix('admin')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-    // -------------------------------------------------------
     // Routes accessible by Admin and Manager only
     // (Super Admin is intentionally blocked from data pages)
-    // -------------------------------------------------------
     Route::middleware(['admin_or_manager'])->group(function () {
 
         // Kategori Routes

@@ -57,9 +57,11 @@
                                         required>
                                     <option value="">-- Select Item --</option>
                                     @foreach($barang as $b)
+                                    @if(!$b->deleted_at)
                                     <option value="{{ $b->id_barang }}" {{ old('id_barang') == $b->id_barang ? 'selected' : '' }}>
                                         {{ $b->nama_barang }} (Stock: {{ $b->stok }})
                                     </option>
+                                    @endif
                                     @endforeach
                                 </select>
                                 @error('id_barang')
@@ -124,8 +126,10 @@
                                         required>
                                     <option value="">-- Select Item --</option>
                                     @foreach($barang as $b)
-                                    <option value="{{ $b->id_barang }}" {{ old('id_barang') == $b->id_barang ? 'selected' : '' }}>
-                                        {{ $b->nama_barang }} (Stock: {{ $b->stok }})
+                                    <option value="{{ $b->id_barang }}"
+                                        {{ old('id_barang') == $b->id_barang ? 'selected' : '' }}
+                                        {{ $b->deleted_at ? 'disabled' : '' }}>
+                                        {{ $b->nama_barang }}{{ $b->deleted_at ? ' (Deleted)' : '' }} (Stock: {{ $b->stok }})
                                     </option>
                                     @endforeach
                                 </select>

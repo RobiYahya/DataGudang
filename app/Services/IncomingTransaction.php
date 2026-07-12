@@ -17,6 +17,22 @@ class IncomingTransaction extends BaseStockTransaction
         $barang->decrement('stok', $jumlah);
     }
 
+    // Same-item update: apply net delta to avoid intermediate negative stok (UNSIGNED column)
+    protected function applyDelta(Barang $barang, int $oldQty, int $newQty): void
+    {
+        $delta = $newQty - $oldQty;
+        if ($delta > 0) {
+            $barang->increment('stok', $delta);
+        } elseif ($delta < 0) {
+            if ($barang->stok < abs($delta)) {
+                $barang->refresh();
+                throw new \Exception('Cannot reduce: stock would become negative. Current stock: ' . $barang->stok . ' units.');
+            }
+            $barang->decrement('stok', abs($delta));
+        }
+        // delta == 0: only date/description changed, no stock adjustment needed
+    }
+
     public function createRecord(int $idBarang, int $jumlah, string $tanggal, ?string $deskripsi): void
     {
         BarangMasuk::create([
