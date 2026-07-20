@@ -12,10 +12,10 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('barang', function (Blueprint $table) {
-            $table->bigIncrements('id_barang');
+            $table->increments('id_barang');
             $table->string('nama_barang', 50);
-            $table->unsignedBigInteger('id_kategori')->nullable();
-            $table->unsignedBigInteger('id_supplier')->nullable();
+            $table->unsignedInteger('id_kategori')->nullable();
+            $table->unsignedInteger('id_supplier')->nullable();
             $table->unsignedInteger('stok')->default(0);     // unsigned: stok tidak bisa negatif
             $table->unsignedInteger('min_stok')->default(10); // unsigned: min stok tidak bisa negatif
             $table->unsignedInteger('harga')->default(0);

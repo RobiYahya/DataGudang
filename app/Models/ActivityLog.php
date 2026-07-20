@@ -15,6 +15,7 @@ class ActivityLog extends Model
 
     protected $fillable = [
         'id_user',
+        'nama_user',
         'aksi',
         'id_kategori',
         'item_id',
@@ -43,6 +44,7 @@ class ActivityLog extends Model
     ): void {
         static::create([
             'id_user'     => auth()->id(),
+            'nama_user'   => auth()->user()?->nama ?? 'Unknown', // simpan nama saat ini, tetap ada meski user dihapus
             'aksi'        => $aksi,
             'id_kategori' => $idKategori,
             'item_id'     => $itemId,

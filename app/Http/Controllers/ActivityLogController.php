@@ -27,6 +27,7 @@ class ActivityLogController extends Controller
                 $inner->where('aksi', 'like', "%{$aksiSearch}%")
                       ->orWhere('item_id', 'like', "%{$search}%")
                       ->orWhere('deskripsi', 'like', "%{$search}%")
+                      ->orWhere('nama_user', 'like', "%{$search}%")  // search langsung dari kolom nama_user
                       ->orWhereHas('user', fn($q2) => $q2->where('nama', 'like', "%{$search}%"))
                       ->orWhereHas('kategori', fn($q2) => $q2->where('nama_kategori', 'like', "%{$search}%"));
             }))

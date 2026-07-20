@@ -12,9 +12,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('barang_masuk', function (Blueprint $table) {
-            $table->bigIncrements('id_masuk');
-            $table->unsignedBigInteger('id_barang');
-            $table->unsignedBigInteger('id_user')->nullable(); // nullable: transaksi tetap ada saat user dihapus
+            $table->increments('id_masuk');
+            $table->unsignedInteger('id_barang');
+            $table->unsignedInteger('id_user')->nullable(); // nullable: transaksi tetap ada saat user dihapus
             $table->unsignedInteger('jumlah');                 // unsigned: jumlah tidak bisa negatif
             $table->date('tanggal')->index();                  // index: mempercepat query filter tanggal
             $table->text('deskripsi')->nullable();

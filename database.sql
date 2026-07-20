@@ -32,12 +32,12 @@
   -- 1. Users Table
   -- --------------------------------------------------------
   CREATE TABLE `users` (
-    `id_user` bigint unsigned NOT NULL AUTO_INCREMENT,
+    `id_user` int unsigned NOT NULL AUTO_INCREMENT,
     `nama` varchar(50) NOT NULL,
     `email` varchar(50) DEFAULT NULL,
     `id_pegawai` varchar(50) DEFAULT NULL,
     `role` varchar(50) DEFAULT 'admin',
-    `password` varchar(255) NOT NULL,
+    `password` varchar(60) NOT NULL,
     `remember_token` varchar(100) DEFAULT NULL,
     `created_at` timestamp NULL DEFAULT NULL,
     `updated_at` timestamp NULL DEFAULT NULL,
@@ -50,7 +50,7 @@
   -- 2. Tabel Kategori
   -- --------------------------------------------------------
   CREATE TABLE `kategori` (
-    `id_kategori` bigint unsigned NOT NULL AUTO_INCREMENT,
+    `id_kategori` int unsigned NOT NULL AUTO_INCREMENT,
     `nama_kategori` varchar(50) NOT NULL,
     `created_at` timestamp NULL DEFAULT NULL,
     `updated_at` timestamp NULL DEFAULT NULL,
@@ -62,7 +62,7 @@
   -- 3. Tabel Supplier
   -- --------------------------------------------------------
   CREATE TABLE `supplier` (
-    `id_supplier` bigint unsigned NOT NULL AUTO_INCREMENT,
+    `id_supplier` int unsigned NOT NULL AUTO_INCREMENT,
     `nama_supplier` varchar(50) NOT NULL,
     `divisi` varchar(50) DEFAULT NULL,
     `kontak` varchar(50) DEFAULT NULL,
@@ -78,10 +78,10 @@
   -- 4. Tabel Barang
   -- --------------------------------------------------------
   CREATE TABLE `barang` (
-    `id_barang` bigint unsigned NOT NULL AUTO_INCREMENT,
+    `id_barang` int unsigned NOT NULL AUTO_INCREMENT,
     `nama_barang` varchar(50) NOT NULL,
-    `id_kategori` bigint unsigned DEFAULT NULL,
-    `id_supplier` bigint unsigned DEFAULT NULL,
+    `id_kategori` int unsigned DEFAULT NULL,
+    `id_supplier` int unsigned DEFAULT NULL,
     `stok` int unsigned NOT NULL DEFAULT 0,
     `min_stok` int unsigned NOT NULL DEFAULT 10,
     `harga` int unsigned NOT NULL DEFAULT 0,
@@ -99,9 +99,9 @@
   -- 5. Tabel Barang Masuk
   -- --------------------------------------------------------
   CREATE TABLE `barang_masuk` (
-    `id_masuk` bigint unsigned NOT NULL AUTO_INCREMENT,
-    `id_barang` bigint unsigned NOT NULL,
-    `id_user` bigint unsigned DEFAULT NULL,
+    `id_masuk` int unsigned NOT NULL AUTO_INCREMENT,
+    `id_barang` int unsigned NOT NULL,
+    `id_user` int unsigned DEFAULT NULL,
     `jumlah` int unsigned NOT NULL,
     `tanggal` date NOT NULL,
     `deskripsi` text DEFAULT NULL,
@@ -120,9 +120,9 @@
   -- 6. Tabel Barang Keluar
   -- --------------------------------------------------------
   CREATE TABLE `barang_keluar` (
-    `id_keluar` bigint unsigned NOT NULL AUTO_INCREMENT,
-    `id_barang` bigint unsigned NOT NULL,
-    `id_user` bigint unsigned DEFAULT NULL,
+    `id_keluar` int unsigned NOT NULL AUTO_INCREMENT,
+    `id_barang` int unsigned NOT NULL,
+    `id_user` int unsigned DEFAULT NULL,
     `jumlah` int unsigned NOT NULL,
     `tanggal` date NOT NULL,
     `deskripsi` text DEFAULT NULL,
@@ -141,10 +141,11 @@
   -- 7. Histori Aktivitas Table
   -- --------------------------------------------------------
   CREATE TABLE `histori_aktivitas` (
-    `id_histori` bigint unsigned NOT NULL AUTO_INCREMENT,
-    `id_user` bigint unsigned DEFAULT NULL,
+    `id_histori` int unsigned NOT NULL AUTO_INCREMENT,
+    `id_user` int unsigned DEFAULT NULL,
+    `nama_user` varchar(50) DEFAULT NULL,
     `aksi` varchar(50) NOT NULL,
-    `id_kategori` bigint unsigned DEFAULT NULL,
+    `id_kategori` int unsigned DEFAULT NULL,
     `item_id` varchar(20) DEFAULT NULL,
     `deskripsi` text NOT NULL,
     `tanggal` timestamp NULL DEFAULT NULL,
